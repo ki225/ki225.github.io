@@ -31,7 +31,7 @@ k8s 是一套開源的容器編排平台，他可以管理容器化應用程式�
 
 隨著促銷活動或熱門商品帶來大量流量，平台可能採用 Kubernetes 作為 infra 來部署多個應用程式 Pod，並透過 HPA 根據負載自動擴縮。當流量超過現有 Pod 的處理能力時，系統可以增加副本，分散後續請求的負載。
 
-![Shopify 搜尋服務的 Elasticsearch StatefulSet 包含 Pod 0、Pod 1 到 Pod 119。每個 Pod 透過各自的 PVC 使用持久磁碟。](../../../public/images/shopify-search-elasticsearch-statefulset.png)
+![Shopify 搜尋服務的 Elasticsearch StatefulSet 包含 Pod 0、Pod 1 到 Pod 119。每個 Pod 透過各自的 PVC 使用持久磁碟。](/images/shopify-search-elasticsearch-statefulset.png)
 
 *Figure 1. Shopify 搜尋服務的實際部署案例。圖中的 Elasticsearch StatefulSet 管理 120 個 Pod 副本，紫色方塊是執行 Elasticsearch 的 Pod。每個 Pod 都透過自己的 PVC 使用持久磁碟。* [Leila Vayghan，KubeCon Europe 2023，第 9 頁](https://www.youtube.com/watch?v=a0aNdOUDqhA)
 
@@ -670,7 +670,7 @@ flowchart TD
 
 以 Amazon EKS 為例，可以透過 AWS Load Balancer Controller 整合 Application Load Balancer（ALB）或 Network Load Balancer（NLB）。
 
-![AWS 官方架構圖，顯示使用者流量經由 Amazon Load Balancer 轉送至 Amazon EKS 叢集中的應用程式 Pod。](../../../public/images/aws-eks-load-balancer-controller.png)
+![AWS 官方架構圖，顯示使用者流量經由 Amazon Load Balancer 轉送至 Amazon EKS 叢集中的應用程式 Pod。](/images/aws-eks-load-balancer-controller.png)
 
 *Figure 17. AWS 官方文件中的負載平衡架構圖，顯示外部流量如何透過 Load Balancer 抵達 EKS 中的應用程式 Pod。* [圖片來源 — Amazon EKS：Route internet traffic with AWS Load Balancer Controller](https://docs.aws.amazon.com/eks/latest/userguide/aws-load-balancer-controller.html)
 
@@ -896,6 +896,14 @@ sequenceDiagram
 MetalLB L2 的入口頻寬可能受到單一節點限制，因為同一個 Service IP 的流量會集中到目前負責宣告的 Node。另外接管速度也受到故障偵測及 Client、Gateway 的 Neighbor Cache 更新行為影響。即使備援 Node 已經完成接管，尚未更新快取的設備仍可能將封包送往舊的 MAC Address。 類似的 Floating VIP 技術還包括 kube-vip、Keepalived／VRRP，以及部分雲端平台提供的 High Availability Virtual IP。 [MetalLB Layer 2 Mode 官方文件](https://metallb.io/concepts/layer2/)
 
 Floating VIP 接管後仍使用原本的服務 IP，但舊節點的 Conntrack、NAT Mapping 或應用程式 TCP Socket 都需要額外的保存機制。因此 VIP 接管成功與既有連線能否存活，需要分開驗證。
+
+#### Zenlayer HAVIP
+
+在雲端環境中，VIP 能否順利移轉也取決於底層網路是否支援這種行為。以 Zenlayer Elastic Compute 的 HAVIP 為例，它會在指定 subnet 中保留一個可以由該 subnet 內 instance 接管的私有 IP，並提供 VIP 宣告所需的網路支援。實際由哪個 instance 持有位址，仍由 Keepalived／VRRP、kube-vip 等軟體決定。HAVIP 的位址範圍固定在建立時的 subnet，因此跨 subnet、AZ 或 Region 的切換還需要另外設計。 [Zenlayer HAVIP 官方文件](https://docs.console.zenlayer.com/welcome/elastic-compute/havip)
+
+#### TR7 HA Clustering
+
+TR7 的 HA Clustering 提供另一個同時處理 VIP 與狀態同步的例子。在 Active-Passive 模式中，一個節點持有服務 VIP，另一個節點等待接管，而 Active-Active 模式則可以把不同 VIP 分配到兩個節點，讓兩者平時都承接流量。它也能同步設定、Stick Table 與 Rate-limit Counter 等狀態，並依照 Link State 或 Gateway Reachability 決定是否切換，因此評估時需要一起確認 VIP 所有權、同步範圍與故障判定條件。 [TR7 HA Clustering 官方說明](https://tr7.uk/en/resources/features/ha-clustering)
 
 ### 4.2 DNS-based Failover
 
@@ -2071,6 +2079,14 @@ flowchart TD
 
 在設計應用程式 HA 時，應該確認的不只是每個元件的副本數量，也包括這些元件之間是否共享相同的故障範圍。例如 Application Pod、Database Replica 與 DNS Replica 即使各自有三個副本，但若全部部署在同一個 AZ，仍可能受到同一個區域故障影響。
 
+#### kubeadm Control Plane HA
+
+如果是透過 kubeadm 自行建立叢集，官方 HA 指南以三個以上的 Control Plane Node 為基礎，並在多個 kube-apiserver 前方配置 TCP Load Balancer。這個入口會把請求送往可用的 API Server，而 kubeadm 的 `controlPlaneEndpoint` 需要與入口位址一致。etcd 則有 Stacked 與 External 兩種配置，前者讓 etcd Member 與 Control Plane 元件共用節點，後者將 etcd 部署在獨立節點上，因此兩種配置需要的基礎設施與故障範圍也不同。 [kubeadm HA 官方指南](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/)
+
+#### HAProxy、Keepalived 與元件角色
+
+Mirantis 的 MCP Q4'18 架構文件展示了 HAProxy 與 Keepalived 的搭配方式，由 HAProxy 將 API 請求分配給多個 kube-apiserver，再由 Keepalived 管理 Proxy 入口的 VIP。在該架構中，API Server 可以同時處理請求，而 kube-scheduler 與 kube-controller-manager 各自透過 Leader Election 決定執行工作的 instance。這份文件描述的是舊版 MCP 配置，頁面也已標示自 MCP 2019.2.5 起停止支援其中的 Kubernetes 元件，引用時需要保留這個版本背景。 [Mirantis MCP Q4'18 架構文件](https://docs.mirantis.com/mcp/q4-18/mcp-ref-arch/kubernetes-cluster-plan/kubernetes-ha.html)
+
 ## 9. Evaluating High Availability Through Failure Injection
 
 部署多個副本、設定 Load Balancer，並不能直接證明系統已經具備 HA。要驗證 HA，最直接的方式是主動引入故障，觀察系統如何偵測異常、選擇接手者，以及恢復服務。以下設計一套實驗環境，分別驗證前面介紹的 HA 機制。
@@ -2625,6 +2641,7 @@ flowchart TD
 | [Kubernetes — StatefulSets](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/) | Stateful Workloads |
 | [Kubernetes — Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) | Persistent Storage |
 | [Kubernetes — Kubelet Checkpoint API](https://kubernetes.io/docs/reference/node/kubelet-checkpoint-api/) | Checkpoint/Restore |
+| [Kubernetes — Creating Highly Available Clusters with kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/) | Control Plane HA、API Server Load Balancer、etcd Topology |
 | [Kubernetes Multi-Cluster Services API](https://github.com/kubernetes-sigs/mcs-api) | Multi-Cluster Service Discovery |
 | [Gateway API](https://gateway-api.sigs.k8s.io/) | Gateway、Traffic Management |
 
@@ -2636,7 +2653,8 @@ flowchart TD
 | [MetalLB — BGP Mode](https://metallb.io/concepts/bgp/) | BGP、ECMP |
 | [kube-vip](https://kube-vip.io/docs/) | Kubernetes Virtual IP |
 | [Keepalived](https://www.keepalived.org/documentation/user-guide/) | VRRP |
-| [Zenlayer HAVIP](https://github.com/zenlayer/terraform-provider-zenlayercloud/blob/master/website/docs/r/zec_havip.html.markdown) | High Availability Virtual IP |
+| [Zenlayer HAVIP](https://docs.console.zenlayer.com/welcome/elastic-compute/havip) | High Availability Virtual IP、Subnet 內的位址接管 |
+| [TR7 — HA Clustering](https://tr7.uk/en/resources/features/ha-clustering) | VIP Failover、Active-Active／Active-Passive、State Synchronization |
 | [HAProxy Documentation](https://docs.haproxy.org/) | Proxy Failover |
 | [NGINX HTTP Upstream Module](https://nginx.org/en/docs/http/ngx_http_upstream_module.html) | Backup Backend |
 | [gRPC — Custom Load Balancing](https://grpc.io/docs/guides/custom-load-balancing/) | Client-side Load Balancing |
@@ -2672,6 +2690,8 @@ flowchart TD
 | [Google SRE — Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/) | Cascading Failure |
 | [Google SRE — Managing Critical State](https://sre.google/sre-book/managing-critical-state/) | Distributed Consensus |
 | [Chaos Mesh](https://chaos-mesh.org/docs/) | Failure Injection |
+| [Mirantis — High availability in Kubernetes](https://docs.mirantis.com/mcp/q4-18/mcp-ref-arch/kubernetes-cluster-plan/kubernetes-ha.html) | HAProxy、Keepalived、Control Plane 元件角色（MCP Q4'18 歷史架構） |
+| [Salwan Mohamed — Building a Production-Grade, High-Availability Kubernetes Cluster with kubeadm: A Platform Engineer's Guide](https://medium.com/@salwan.mohamed/building-a-production-grade-high-availability-kubernetes-cluster-with-kubeadm-a-platform-3951dea0fa9a) | kubeadm、External etcd、HAProxy／Keepalived 部署案例（2025） |
 
 ### 11.5 Academic Papers
 
