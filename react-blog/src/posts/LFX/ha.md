@@ -2602,8 +2602,6 @@ flowchart TD
 | Coordination Layer | Leader Election / Fencing |
 | Infrastructure Layer | Failure Domain Isolation + Spare Capacity |
 
-## Conclusion
-
 回到文章最初的問題，如果一個 Kubernetes Node 發生故障，服務是否仍然可用？這取決於故障影響了哪一個元件，以及系統是否已經為該元件準備相應的恢復機制。
 
 如果故障的是入口，需要重新建立流量可達性。如果故障的是後端 Pod，需要重新分配流量。如果服務涉及長時間連線，則需要處理連線及 Session 的延續。如果有尚未完成的工作，還需要確保工作可以恢復，且不會因重新執行而產生錯誤結果。
