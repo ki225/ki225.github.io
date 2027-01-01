@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1344" height="764" viewBox="0 0 1344 764" role="img" aria-labelledby="title desc">
+  <title id="title">Cluster API concepts</title>
+  <desc id="desc">The CAPI and infrastructure controllers in one management cluster manage two workload clusters. Each Cluster object owns its own MachineDeployment in the management cluster.</desc>
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #152c4b; }
+      .heading { font-size: 33px; font-weight: 700; letter-spacing: -0.65px; }
+      .label { font-size: 25px; font-weight: 600; }
+      .rel { font-size: 21px; fill: #465f80; }
+      .frame { fill: #fff; stroke: #334f72; stroke-width: 3; }
+      .line { fill: none; stroke: #3767bf; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+    </style>
+    <!-- Seven-spoke Kubernetes wheel -->
+    <path id="spoke" d="M-2.8-4 L-1.6-25.4 Q-2.7-29 0-29 Q2.7-29 1.6-25.4 L2.8-4Z" fill="#fff"/>
+    <g id="kubernetes">
+      <path fill="#326ce5" d="M-3-38 Q0-39.5 3-38 L28-26 Q31-24.6 31.8-21 L38 6 Q38.7 9.3 36.5 12 L19 34 Q17 36.5 13.8 36.5 H-13.8 Q-17 36.5-19 34 L-36.5 12 Q-38.7 9.3-38 6 L-31.8-21 Q-31-24.6-28-26 Z"/>
+      <circle r="19.5" fill="none" stroke="#fff" stroke-width="4.4"/>
+      <use xlink:href="#spoke"/>
+      <use xlink:href="#spoke" transform="rotate(51.43)"/>
+      <use xlink:href="#spoke" transform="rotate(102.86)"/>
+      <use xlink:href="#spoke" transform="rotate(154.29)"/>
+      <use xlink:href="#spoke" transform="rotate(205.71)"/>
+      <use xlink:href="#spoke" transform="rotate(257.14)"/>
+      <use xlink:href="#spoke" transform="rotate(308.57)"/>
+      <circle r="5" stroke="white" stroke-width="4" fill="#326ce5"/>
+    </g>
+    <g id="controller" stroke="#2254ac" stroke-width="4.4" stroke-linejoin="round">
+      <path d="M-7-34 H7 L9-26 L13-24 L21-29 L30-19 L25-12 L27-8 L35-6 V7 L27 9 L25 13 L29 20 L20 29 L13 25 L8 27 L6 35 H-7 L-9 27 L-13 25 L-20 29 L-29 20 L-25 13 L-27 8 L-35 6 V-7 L-27-9 L-25-13 L-29-20 L-20-29 L-13-25 L-9-27Z" fill="#e6f0ff"/>
+      <circle r="12.5" fill="#fff"/>
+    </g>
+    <g id="deployment">
+      <rect x="16" y="-14" width="310" height="68" rx="10" fill="#d4eef3" stroke="#589aab" stroke-width="2"/>
+      <rect x="8" y="-7" width="310" height="68" rx="10" fill="#e0f5f8" stroke="#589aab" stroke-width="2"/>
+      <rect width="310" height="68" rx="10" fill="#edfbfc" stroke="#30788c" stroke-width="2.5"/>
+      <g transform="translate(35 34)" stroke="#126779" stroke-width="2.6" stroke-linejoin="round">
+        <path d="M0-19 L17-9 V10 L0 19 L-17 10 V-9Z" fill="#a8e5ed"/>
+        <path d="M0-19 L17-9 L0 1 L-17-9Z" fill="#fff"/>
+        <path d="M0 1 V19 L17 10 V-9Z" fill="#54bdcb"/>
+      </g>
+      <text x="65" y="42" font-size="23" font-weight="600">MachineDeployment</text>
+    </g>
+    <g id="cluster-resource">
+      <path d="M134 0 H225" stroke="#607a98" stroke-width="2.5"/>
+      <path d="M218-6 L230 0 L218 6Z" fill="#607a98"/>
+      <text class="rel" x="181" y="-13" text-anchor="middle">owns</text>
+      <use xlink:href="#deployment" x="239" y="-30"/>
+    </g>
+    <g id="server" stroke="#236481" stroke-width="2.8" stroke-linejoin="round">
+      <path d="M-39-13 L-24-30 H24 L39-13Z" fill="#b9e7ed"/>
+      <rect x="-39" y="-13" width="78" height="44" rx="5" fill="#ecfafc"/>
+      <path d="M-39 9 H39" fill="none"/>
+      <path d="M-27-2 H-7 M-27 20 H-7" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#108790" stroke="none">
+        <circle cx="24" cy="-2" r="4"/>
+        <circle cx="24" cy="20" r="4"/>
+      </g>
+    </g>
+    <g id="workload">
+      <rect class="frame" width="466" height="280" rx="21"/>
+      <path d="M1.5 99 V21 Q1.5 1.5 21 1.5 H445 Q464.5 1.5 464.5 21 V99Z" fill="#edf4ff"/>
+      <path d="M2 99 H464" stroke="#bed1ec" stroke-width="2"/>
+      <use xlink:href="#kubernetes" transform="translate(57 51) scale(.82)"/>
+      <text x="233" y="248" class="label" text-anchor="middle">Worker Nodes</text>
+    </g>
+  </defs>
+
+  <rect width="1344" height="764" fill="#fff"/>
+  <rect x="40" y="32" width="8" height="46" rx="4" fill="#326ce5"/>
+  <text x="68" y="71" font-size="46" font-weight="700" letter-spacing="-1.1">Cluster API concepts</text>
+
+  <g id="management-cluster" transform="translate(40 114)">
+    <rect class="frame" width="620" height="610" rx="21"/>
+    <path d="M1.5 99 V21 Q1.5 1.5 21 1.5 H599 Q618.5 1.5 618.5 21 V99Z" fill="#edf4ff"/>
+    <path d="M2 99 H618" stroke="#bed1ec" stroke-width="2"/>
+    <use xlink:href="#kubernetes" transform="translate(65 51) scale(.88)"/>
+    <text class="heading" x="118" y="62">Management Cluster</text>
+
+    <g text-anchor="middle">
+      <use xlink:href="#controller" x="155" y="173"/>
+      <text class="label" x="155" y="247">CAPI</text>
+      <text class="label" x="155" y="278">Controllers</text>
+      <use xlink:href="#controller" x="465" y="173"/>
+      <text class="label" x="465" y="247">Infrastructure</text>
+      <text class="label" x="465" y="278">Controllers</text>
+    </g>
+    <path d="M310 136 V278 M30 309 H590" stroke="#d4dfed" stroke-width="2"/>
+    <g transform="translate(28 354)">
+      <text class="rel" font-weight="600">Cluster API resources</text>
+      <g transform="translate(0 76)">
+        <text class="label" x="4" y="9">Cluster 1</text>
+        <use xlink:href="#cluster-resource"/>
+      </g>
+      <g transform="translate(0 182)">
+        <text class="label" x="4" y="9">Cluster 2</text>
+        <use xlink:href="#cluster-resource"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="management-links">
+    <path class="line" d="M660 419 H749 M813 254 H766 Q749 254 749 271 V567 Q749 584 766 584 H813"/>
+    <path fill="#3767bf" d="M811 245 L832 254 L811 263Z M811 575 L832 584 L811 593Z"/>
+    <circle cx="660" cy="419" r="6.5" fill="#3767bf"/>
+    <rect x="680" y="393" width="138" height="52" rx="13" fill="#fff" stroke="#b8cff5" stroke-width="2"/>
+    <text x="749" y="427" text-anchor="middle" font-size="24" font-weight="600" style="fill:#214e9c">Manages</text>
+  </g>
+  <g id="workload-cluster-1" transform="translate(838 114)">
+    <use xlink:href="#workload"/>
+    <text class="heading" x="106" y="62">Workload Cluster 1</text>
+    <use xlink:href="#server" x="103" y="166"/>
+    <use xlink:href="#server" x="233" y="166"/>
+    <use xlink:href="#server" x="363" y="166"/>
+  </g>
+  <g id="workload-cluster-2" transform="translate(838 444)">
+    <use xlink:href="#workload"/>
+    <text class="heading" x="106" y="62">Workload Cluster 2</text>
+    <use xlink:href="#server" x="168" y="166"/>
+    <use xlink:href="#server" x="298" y="166"/>
+  </g>
+</svg>

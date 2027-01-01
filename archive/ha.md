@@ -33,11 +33,11 @@ k8s 是一套開源的容器編排平台，他可以管理容器化應用程式�
 
 ![Shopify 搜尋服務的 Elasticsearch StatefulSet 包含 Pod 0、Pod 1 到 Pod 119。每個 Pod 透過各自的 PVC 使用持久磁碟。](/images/shopify-search-elasticsearch-statefulset.png)
 
-*Figure 1. Shopify 搜尋服務的實際部署案例。圖中的 Elasticsearch StatefulSet 管理 120 個 Pod 副本，紫色方塊是執行 Elasticsearch 的 Pod。每個 Pod 都透過自己的 PVC 使用持久磁碟。* [Leila Vayghan，KubeCon Europe 2023，第 9 頁](https://www.youtube.com/watch?v=a0aNdOUDqhA)
+*Figure 1. Shopify 搜尋服務的實際部署案例。圖中的 Elasticsearch StatefulSet 管理 120 個 Pod 副本，紫色方塊是執行 Elasticsearch 的 Pod。每個 Pod 都透過自己的 PVC 使用持久磁碟。*
 
 但如果其中一個 Pod 在處理訂單的過程中突然故障，情況就不只是重新建立一個 Pod 這麼簡單。買家可能已經完成付款卻尚未收到訂單確認，購物車中的商品與使用者 Session 可能仍保留在原本 Pod 的記憶體中，甚至同一筆交易也可能因為請求重試而被重複執行。即使新的 Pod 已經成功啟動，這些資訊與工作進度也不會自動恢復。
 
-付款流程同樣需要保存故障前的進度。Shopify 的 Payment Service 會把付款請求和執行進度存進資料庫。收到帶有相同冪等鍵（idempotency key）的重試時，服務會查出這筆付款上次做到哪一步，再繼續處理。 [Shopify Payment Service 案例](https://shopify.engineering/building-resilient-graphql-apis-using-idempotency)
+付款流程同樣需要保存故障前的進度。Shopify 的 Payment Service 會把付款請求和執行進度存進資料庫。收到帶有相同冪等鍵（idempotency key）的重試時，服務會查出這筆付款上次做到哪一步，再繼續處理。
 
 因此，**Kubernetes 能夠維持工作負載的預期副本數量，但服務是否具備高可用性（High Availability, HA），還取決於故障發生後，流量、連線、應用狀態與未完成的工作能否妥善接續。**
 
@@ -102,41 +102,9 @@ Self-healing 是實現 HA 的一種手段，但不是 HA 本身。
 
 在設計 HA 架構之前，我們需要先決定故障發生後，希望保留什麼。
 
-~~~mermaid
-flowchart TD
-  n1["High Availability"]
-  n2["Traffic Availability"]
-  n3["New requests can reach healthy instances"]
-  n4["Connection Continuity"]
-  n5["Existing connections can survive"]
-  n6["Session Continuity"]
-  n7["Application session can be recovered"]
-  n8["Work Continuity"]
-  n9["Unfinished work can be resumed"]
-  n1 --> n2
-  n2 --> n3
-  n1 --> n4
-  n4 --> n5
-  n1 --> n6
-  n6 --> n7
-  n1 --> n8
-  n8 --> n9
-~~~
-
-*Figure 3. Four different recovery objectives in a highly available service.*
-
 對 Stateless HTTP API 而言，只要下一個請求能成功抵達健康的 Pod，可能就已經符合服務需求。
 
 但對 WebSocket、資料庫、5G Core Network Function 或長時間執行的背景工作而言，重新建立一條連線往往還不夠。接手的 instance 可能需要取得原本的 Session Context、交易紀錄或工作進度。
-
-因此，本文會從四種恢復目標來比較不同的 HA 技術：
-
-| 恢復目標 | 需要回答的問題 |
-| --- | --- |
-| Traffic Availability | 新請求能否抵達健康 instance ？ |
-| Connection Continuity | 原本的網路連線是否需要重新建立？ |
-| Session Continuity | 新 instance 能否延續原本的應用會話？ |
-| Work Continuity | 尚未完成的工作是否能夠恢復？ |
 
 ## 2. Common Techniques for High Availability
 
@@ -171,7 +139,7 @@ flowchart TD
   n7 --> n3
 ~~~
 
-*Figure 4. EndpointSlice provides endpoint information to the Service Data Plane.*
+*Figure 3. EndpointSlice provides endpoint information to the Service Data Plane.*
 
 當 Pod 不再符合就緒條件時，EndpointSlice 的狀態會隨之更新，kube-proxy 或其他 Service Data Plane 實作便能根據更新後的資訊調整流量轉送行為。除了 ClusterIP Service，Kubernetes 也提供 Headless Service，當 Service 設定 `clusterIP: None` 時，DNS 可以直接提供對應的 Pod 位址，讓 Client 自行選擇後端。
 
@@ -211,7 +179,7 @@ flowchart TD
   n7 --> n1
 ~~~
 
-*Figure 5. Failure detection, endpoint exclusion and recovery.*
+*Figure 4. Failure detection, endpoint exclusion and recovery.*
 
 > 補充: 
 > 
@@ -280,7 +248,7 @@ flowchart TD
   n9 --> n10
 ~~~
 
-*Figure 6. Replica count alone does not guarantee fault isolation.*
+*Figure 5. Replica count alone does not guarantee fault isolation.*
 
 為了避免副本集中在同一個 Failure Domain，可以使用 Pod Anti-Affinity 或 Topology Spread Constraints。
 
@@ -345,7 +313,7 @@ sequenceDiagram
   T->>T: Process exits
 ~~~
 
-*Figure 7. Graceful termination and endpoint reconciliation.*
+*Figure 6. Graceful termination and endpoint reconciliation.*
 
 Kubernetes EndpointSlice 提供 ready、serving 和 terminating 等條件，讓流量轉送元件可以辨識正在終止的端點。
 
@@ -402,7 +370,7 @@ flowchart TD
   n6 -->|Replication| n10
 ~~~
 
-*Figure 8. Different HA roles can coexist within the same architecture.*
+*Figure 7. Different HA roles can coexist within the same architecture.*
 
 例如，MetalLB L2 可以由一台 Node 負責對外宣告 VIP，但後端仍有多個 Pod 同時處理流量。這些 Pod 也可能共同存取一個 Primary Database，而資料庫再將資料同步至 Standby。
 
@@ -438,7 +406,7 @@ flowchart TD
   n11 --> n13
 ~~~
 
-*Figure 9. Standby strategies with different readiness levels.*
+*Figure 8. Standby strategies with different readiness levels.*
 
 | 架構 | 備援狀態 | 接管所需操作 |
 | --- | --- | --- |
@@ -478,7 +446,7 @@ flowchart TD
   n9 --> n8
 ~~~
 
-*Figure 10. Successful traffic failover can still result in service overload.*
+*Figure 9. Successful traffic failover can still result in service overload.*
 
 若希望系統能承受一個 AZ 的故障，每個 AZ 的容量至少需要達到：
 
@@ -525,7 +493,7 @@ flowchart TD
   n10 --> n11
 ~~~
 
-*Figure 11. Active-Active architectures at different layers.*
+*Figure 10. Active-Active architectures at different layers.*
 
 ### 3.1 Kubernetes-native Service Load Balancing
 
@@ -548,7 +516,7 @@ flowchart TD
   n7 -. Endpoint information .-> n3
 ~~~
 
-*Figure 12. Kubernetes-native Service load balancing.*
+*Figure 11. Kubernetes-native Service load balancing.*
 
 kube-proxy 會根據 Service 與 EndpointSlice 的資訊，在節點上維護對應的流量轉送規則。在其他實作中，例如 Cilium，也可以透過 eBPF 提供 Service Load Balancing。這裡的 ClusterIP 是一個虛擬服務位址，實際流量轉送由節點上的 Service Data Plane 處理。
 
@@ -577,7 +545,7 @@ flowchart TD
   n9 --> n6
 ~~~
 
-*Figure 13. New connections are directed to the remaining healthy endpoints.*
+*Figure 12. New connections are directed to the remaining healthy endpoints.*
 
 #### Flow 與 HTTP Keep-Alive
 
@@ -611,7 +579,7 @@ flowchart TD
   n8 -. Advertise Service IP .-> n2
 ~~~
 
-*Figure 14. Multiple Kubernetes nodes advertise the same Service IP through BGP.*
+*Figure 13. Multiple Kubernetes nodes advertise the same Service IP through BGP.*
 
 Router 通常會根據封包 Header 中的來源位址、目的位址或 Port 等資訊計算 Hash，決定應該使用哪一條路徑。流量抵達 Kubernetes Node 後，再由 Service Data Plane 轉送至後端 Pod。假設 Node A 發生故障，Router 在 BGP Session 失效或收到 Route Withdrawal 後，會重新計算可用路徑。
 
@@ -631,11 +599,11 @@ flowchart TD
   n5 --> n6
 ~~~
 
-*Figure 15. ECMP paths are updated after a node failure.*
+*Figure 14. ECMP paths are updated after a node failure.*
 
 #### ECMP 路徑變動與既有連線
 
-不過當 ECMP 的可用路徑集合改變時，部分既有 Flow 可能被重新映射至不同 Node。如果新 Node 沒有對應的連線轉送狀態，原本的連線就可能中斷。MetalLB 的官方文件也明確指出，BGP-based Load Balancing 在後端路徑集合變動時，可能造成大量既有連線中斷。支援 Resilient ECMP Hashing 的 Router 則有機會降低受影響的 Flow 數量。 [MetalLB BGP Mode 官方文件](https://metallb.io/concepts/bgp/)
+不過當 ECMP 的可用路徑集合改變時，部分既有 Flow 可能被重新映射至不同 Node。如果新 Node 沒有對應的連線轉送狀態，原本的連線就可能中斷。MetalLB 的官方文件也明確指出，BGP-based Load Balancing 在後端路徑集合變動時，可能造成大量既有連線中斷。支援 Resilient ECMP Hashing 的 Router 則有機會降低受影響的 Flow 數量。
 
 BGP 與 ECMP 負責網路路徑的備援與分流，應用程式的連線狀態仍需要另外同步。
 
@@ -664,7 +632,7 @@ flowchart TD
   n6 -. Cross-zone routing .-> n4
 ~~~
 
-*Figure 16. Infrastructure-level load balancing across availability zones.*
+*Figure 15. Infrastructure-level load balancing across availability zones.*
 
 #### Amazon EKS
 
@@ -672,7 +640,7 @@ flowchart TD
 
 ![AWS 官方架構圖，顯示使用者流量經由 Amazon Load Balancer 轉送至 Amazon EKS 叢集中的應用程式 Pod。](/images/aws-eks-load-balancer-controller.png)
 
-*Figure 17. AWS 官方文件中的負載平衡架構圖，顯示外部流量如何透過 Load Balancer 抵達 EKS 中的應用程式 Pod。* [圖片來源 — Amazon EKS：Route internet traffic with AWS Load Balancer Controller](https://docs.aws.amazon.com/eks/latest/userguide/aws-load-balancer-controller.html)
+*Figure 16. AWS 官方文件中的負載平衡架構圖，顯示外部流量如何透過 Load Balancer 抵達 EKS 中的應用程式 Pod。*
 
 兩者主要處理的流量層級有所不同：
 
@@ -711,7 +679,7 @@ flowchart TD
   n5 --> n8
 ~~~
 
-*Figure 18. The client discovers service endpoints and performs load balancing locally.*
+*Figure 17. The client discovers service endpoints and performs load balancing locally.*
 
 Headless Service 可以透過以下方式建立：
 
@@ -754,7 +722,7 @@ flowchart TD
   n5 -. Endpoint and policy updates .-> n2
 ~~~
 
-*Figure 19. A service proxy excludes an unhealthy backend.*
+*Figure 18. A service proxy excludes an unhealthy backend.*
 
 除了基本的 Load Balancing，Service Mesh 也能提供更細緻的流量管理：
 
@@ -804,7 +772,7 @@ flowchart TD
   n9 -. Optional context storage .-> n10
 ~~~
 
-*Figure 20. NG-Flex enables a gNB to connect to multiple AMFs.*
+*Figure 19. NG-Flex enables a gNB to connect to multiple AMFs.*
 
 當其中一個 AMF 發生故障時，gNB 可以依照適用的選擇或重選程序，使用其他 AMF 處理受影響 UE 的後續訊號。但新的 AMF 是否可以直接延續原本的 UE 狀態，仍取決於 AMF Context Recovery、NAS Security Context 與其他相關程序。這個例子和 Kubernetes Service 的問題相似。流量選到新的服務 instance 後，接手者仍可能需要取得原本的服務狀態，才能延續故障前的工作。
 
@@ -841,7 +809,7 @@ flowchart TD
   n12 --> n13
 ~~~
 
-*Figure 21. Active-Backup failover mechanisms across different system layers.*
+*Figure 20. Active-Backup failover mechanisms across different system layers.*
 
 ### 4.1 Floating Virtual IP
 
@@ -870,7 +838,7 @@ flowchart TD
   n10 --> n5
 ~~~
 
-*Figure 22. Floating VIP ownership moves to another node without changing the Service IP.*
+*Figure 21. Floating VIP ownership moves to another node without changing the Service IP.*
 
 當 Node A 發生故障時，MetalLB 會重新決定負責宣告 Service IP 的節點。新的節點可以透過 Gratuitous ARP 或 Unsolicited Neighbor Advertisement 通知鄰近設備，更新 VIP 與 MAC Address 的對應關係。
 
@@ -889,21 +857,21 @@ sequenceDiagram
   C->>B: Service traffic
 ~~~
 
-*Figure 23. Neighbor cache update during Layer 2 failover.*
+*Figure 22. Neighbor cache update during Layer 2 failover.*
 
 #### MetalLB L2 的限制
 
-MetalLB L2 的入口頻寬可能受到單一節點限制，因為同一個 Service IP 的流量會集中到目前負責宣告的 Node。另外接管速度也受到故障偵測及 Client、Gateway 的 Neighbor Cache 更新行為影響。即使備援 Node 已經完成接管，尚未更新快取的設備仍可能將封包送往舊的 MAC Address。 類似的 Floating VIP 技術還包括 kube-vip、Keepalived／VRRP，以及部分雲端平台提供的 High Availability Virtual IP。 [MetalLB Layer 2 Mode 官方文件](https://metallb.io/concepts/layer2/)
+MetalLB L2 的入口頻寬可能受到單一節點限制，因為同一個 Service IP 的流量會集中到目前負責宣告的 Node。另外接管速度也受到故障偵測及 Client、Gateway 的 Neighbor Cache 更新行為影響。即使備援 Node 已經完成接管，尚未更新快取的設備仍可能將封包送往舊的 MAC Address。 類似的 Floating VIP 技術還包括 kube-vip、Keepalived／VRRP，以及部分雲端平台提供的 High Availability Virtual IP。
 
 Floating VIP 接管後仍使用原本的服務 IP，但舊節點的 Conntrack、NAT Mapping 或應用程式 TCP Socket 都需要額外的保存機制。因此 VIP 接管成功與既有連線能否存活，需要分開驗證。
 
 #### Zenlayer HAVIP
 
-在雲端環境中，VIP 能否順利移轉也取決於底層網路是否支援這種行為。以 Zenlayer Elastic Compute 的 HAVIP 為例，它會在指定 subnet 中保留一個可以由該 subnet 內 instance 接管的私有 IP，並提供 VIP 宣告所需的網路支援。實際由哪個 instance 持有位址，仍由 Keepalived／VRRP、kube-vip 等軟體決定。HAVIP 的位址範圍固定在建立時的 subnet，因此跨 subnet、AZ 或 Region 的切換還需要另外設計。 [Zenlayer HAVIP 官方文件](https://docs.console.zenlayer.com/welcome/elastic-compute/havip)
+在雲端環境中，VIP 能否順利移轉也取決於底層網路是否支援這種行為。以 Zenlayer Elastic Compute 的 HAVIP 為例，它會在指定 subnet 中保留一個可以由該 subnet 內 instance 接管的私有 IP，並提供 VIP 宣告所需的網路支援。實際由哪個 instance 持有位址，仍由 Keepalived／VRRP、kube-vip 等軟體決定。HAVIP 的位址範圍固定在建立時的 subnet，因此跨 subnet、AZ 或 Region 的切換還需要另外設計。
 
 #### TR7 HA Clustering
 
-TR7 的 HA Clustering 提供另一個同時處理 VIP 與狀態同步的例子。在 Active-Passive 模式中，一個節點持有服務 VIP，另一個節點等待接管，而 Active-Active 模式則可以把不同 VIP 分配到兩個節點，讓兩者平時都承接流量。它也能同步設定、Stick Table 與 Rate-limit Counter 等狀態，並依照 Link State 或 Gateway Reachability 決定是否切換，因此評估時需要一起確認 VIP 所有權、同步範圍與故障判定條件。 [TR7 HA Clustering 官方說明](https://tr7.uk/en/resources/features/ha-clustering)
+TR7 的 HA Clustering 提供另一個同時處理 VIP 與狀態同步的例子。在 Active-Passive 模式中，一個節點持有服務 VIP，另一個節點等待接管，而 Active-Active 模式則可以把不同 VIP 分配到兩個節點，讓兩者平時都承接流量。它也能同步設定、Stick Table 與 Rate-limit Counter 等狀態，並依照 Link State 或 Gateway Reachability 決定是否切換，因此評估時需要一起確認 VIP 所有權、同步範圍與故障判定條件。
 
 ### 4.2 DNS-based Failover
 
@@ -937,7 +905,7 @@ sequenceDiagram
   B->>C: Response
 ~~~
 
-*Figure 24. DNS failover changes the endpoint associated with a stable service name.*
+*Figure 23. DNS failover changes the endpoint associated with a stable service name.*
 
 這種方法的優點是 Primary 與 Backup 不必位於同一個 Layer 2 Network，因而適合跨資料中心、跨叢集或跨 Region 的服務架構。
 
@@ -972,7 +940,7 @@ flowchart TD
   n8 --> n9
 ~~~
 
-*Figure 25. Proxy-based failover keeps the frontend stable while changing the backend.*
+*Figure 24. Proxy-based failover keeps the frontend stable while changing the backend.*
 
 #### HAProxy
 
@@ -1036,7 +1004,7 @@ flowchart TD
   n5 -. Backup path .-> n6
 ~~~
 
-*Figure 26. An Active-Active proxy layer can provide Active-Backup backend selection.*
+*Figure 25. An Active-Active proxy layer can provide Active-Backup backend selection.*
 
 在這個混合 HA 架構中，Proxy 層採用 Active-Active，Backend 則採用 Active-Backup。
 
@@ -1058,7 +1026,7 @@ flowchart TD
   n5 --> n4
 ~~~
 
-*Figure 27. Routing policies prioritize one path and retain another as backup.*
+*Figure 26. Routing policies prioritize one path and retain another as backup.*
 
 #### BGP Route Preference 與 BFD
 
@@ -1102,7 +1070,7 @@ sequenceDiagram
   B->>B: Start leader-only operations
 ~~~
 
-*Figure 28. A standby instance acquires leadership after the original leader fails.*
+*Figure 27. A standby instance acquires leadership after the original leader fails.*
 
 Leader Election 本身主要解決的是角色協調問題，不會自動更新 Service Endpoint。如果只有 Leader 能處理外部請求，應用程式或 Controller 還需要將 Leader 身分反映至對外的服務發現機制，例如：
 
@@ -1145,7 +1113,7 @@ flowchart TD
   n5 -. Check replication state .-> n4
 ~~~
 
-*Figure 29. Application-aware failover coordinates state, role promotion and endpoint updates.*
+*Figure 28. Application-aware failover coordinates state, role promotion and endpoint updates.*
 
 Patroni、Redis Sentinel 及各種 Kubernetes Database Operator 都可以作為這類設計的參考，但不同工具對角色選舉、資料複寫與 Fencing 提供的保障並不完全相同。Application-aware Failover 通常需要處理以下流程：
 
@@ -1183,11 +1151,11 @@ flowchart TD
   n2 -. Cross-zone failover .-> n5
 ~~~
 
-*Figure 30. Clients prefer local services and fall back to remote endpoints when necessary.*
+*Figure 29. Clients prefer local services and fall back to remote endpoints when necessary.*
 
 #### Istio 與 Cilium 的 Locality 設定
 
-Istio 提供 Locality Failover，讓 Proxy 根據 Region、Zone 或其他拓撲資訊選擇端點。Cilium Cluster Mesh 也提供 Service Affinity。例如將 Affinity 設定為 local 時，Global Service 可以優先使用本叢集的健康端點，全部不可用時再使用遠端叢集的端點。 [Cilium Service Affinity 官方文件](https://docs.cilium.io/en/stable/network/clustermesh/affinity/)
+Istio 提供 Locality Failover，讓 Proxy 根據 Region、Zone 或其他拓撲資訊選擇端點。Cilium Cluster Mesh 也提供 Service Affinity。例如將 Affinity 設定為 local 時，Global Service 可以優先使用本叢集的健康端點，全部不可用時再使用遠端叢集的端點。
 
 這類設計結合了 Active-Active 與 Active-Backup 的特性。整體系統中的各個區域平時都提供服務，而個別 Client 則優先使用主要區域，在故障後切換至備援區域。
 
@@ -1216,11 +1184,11 @@ flowchart TD
   n9 -. Restrict new scheduling .-> n7
 ~~~
 
-*Figure 31. Traffic is shifted away from an impaired availability zone.*
+*Figure 30. Traffic is shifted away from an impaired availability zone.*
 
 Amazon EKS 與 Application Recovery Controller（ARC）整合的 Zonal Shift，就是這類技術的一個例子。啟動 Zonal Shift 後，EKS 可以調整叢集內的流量轉送，使服務使用未受影響 AZ 的端點。系統也會限制新工作負載排程至受影響的 AZ。這個過程不需要先等待所有故障區域中的 Pod 被重新建立。
 
-不過 Zonal Shift 能否真正維持服務，仍然取決於其他 AZ 是否具有足夠容量，以及應用程式是否已事先分散部署。AWS 官方文件也建議在啟用前，驗證叢集能否在減少一個 AZ 的情況下正常運作。 對外 Load Balancer、資料儲存及其他相依元件的跨區切換，也需要依照各自的機制另外考量。 [Amazon EKS Zonal Shift 官方文件](https://docs.aws.amazon.com/eks/latest/userguide/zone-shift.html)
+不過 Zonal Shift 能否真正維持服務，仍然取決於其他 AZ 是否具有足夠容量，以及應用程式是否已事先分散部署。AWS 官方文件也建議在啟用前，驗證叢集能否在減少一個 AZ 的情況下正常運作。 對外 Load Balancer、資料儲存及其他相依元件的跨區切換，也需要依照各自的機制另外考量。
 
 ### 5.3 Multi-Cluster Service Discovery and Failover
 
@@ -1248,7 +1216,7 @@ flowchart TD
   n9 -.-> n7
 ~~~
 
-*Figure 32. A service is deployed across multiple Kubernetes clusters.*
+*Figure 31. A service is deployed across multiple Kubernetes clusters.*
 
 跨叢集 HA 通常需要處理兩種流量。外部 Client 進入叢集時，可以透過 Global Load Balancer 或 DNS-based Traffic Management 選擇健康叢集。不同 Cluster 中的 Service-to-Service Communication，則需要額外的服務發現與跨叢集網路機制。常見技術包括：
 
@@ -1288,7 +1256,7 @@ flowchart TD
   n5 -. Cross-region replication .-> n8
 ~~~
 
-*Figure 33. A regional standby deployment with cross-region data replication.*
+*Figure 32. A regional standby deployment with cross-region data replication.*
 
 當 Region A 發生故障時，除了需要切換外部流量，Region B 還可能需要提升資料庫角色、擴充工作負載容量及恢復相關設定。這時可以透過兩個指標描述系統的恢復目標：
 
@@ -1339,7 +1307,7 @@ flowchart TD
   n1 -. After failover .-> n4
 ~~~
 
-*Figure 34. State replication between primary and standby instances.*
+*Figure 33. State replication between primary and standby instances.*
 
 在這種架構中，每個 instance 維護自己的狀態。Primary 在正常運作期間，將必要的狀態變更同步至 Standby。根據狀態同步的方式，可以進一步分成 Synchronous Replication 與 Asynchronous Replication。
 
@@ -1363,7 +1331,7 @@ sequenceDiagram
   end
 ~~~
 
-*Figure 35. Synchronous and asynchronous state replication.*
+*Figure 34. Synchronous and asynchronous state replication.*
 
 同步複寫通常需要在特定副本確認寫入後，才向 Client 回傳成功。這可以降低已確認資料在故障後遺失的風險，但也會增加正常寫入操作的延遲。非同步複寫則允許 Primary 先完成本地寫入，再將資料同步至 Standby。若 Primary 在複寫完成前發生故障，Standby 可能缺少最近的狀態，這段尚未同步的資料差距稱為 Replication Lag。
 
@@ -1388,7 +1356,7 @@ flowchart TD
   n6 --> n4
 ~~~
 
-*Figure 36. Multiple application instances access a shared state store.*
+*Figure 35. Multiple application instances access a shared state store.*
 
 當 Pod A 發生故障時，Pod B 可以根據 Session ID，從 Shared State Store 取得原本的 Session Context。這種做法讓應用程式的 Compute Layer 更容易水平擴充，也減少了 Pod 與狀態之間的綁定。應用程式的狀態依賴也隨之移至 Shared State Store，因此儲存層本身的可用性需要一起考量。如果所有 Pod 都依賴同一個 Redis Instance，而該 Redis 沒有任何備援，Shared State Store 就會成為整個應用程式的新 SPOF。
 
@@ -1426,7 +1394,7 @@ flowchart TD
   n5 --> n8
 ~~~
 
-*Figure 37. A three-member consensus group can tolerate one unavailable member.*
+*Figure 36. A three-member consensus group can tolerate one unavailable member.*
 
 對採用多數決的共識系統而言，Quorum 通常為：
 
@@ -1470,7 +1438,7 @@ flowchart TD
   n5 --> n8
 ~~~
 
-*Figure 38. Fencing prevents an isolated former leader from modifying a protected resource.*
+*Figure 37. Fencing prevents an isolated former leader from modifying a protected resource.*
 
 在這個例子中，原本的 Leader 因為網路分割而無法與其他成員溝通。多數成員可以根據共識協定選出新的 Leader，但舊 Leader 可能尚未意識到自己已失去角色。若兩者都能直接存取同一個外部資源，就可能產生衝突。
 
@@ -1508,7 +1476,7 @@ flowchart TD
   n6 --> n9
 ~~~
 
-*Figure 39. Application recovery depends on the availability of persistent storage.*
+*Figure 38. Application recovery depends on the availability of persistent storage.*
 
 這裡至少存在三個不同的恢復問題：
 
@@ -1564,7 +1532,7 @@ flowchart TD
   n12 --> n10
 ~~~
 
-*Figure 40. Traffic failover and connection-level failover provide different recovery guarantees.*
+*Figure 39. Traffic failover and connection-level failover provide different recovery guarantees.*
 
 在傳輸層 HA 的研究中，有一些方法嘗試將 Connection State 同步至其他 instance，讓備援 instance 能在故障後接續原本的連線。
 
@@ -1590,9 +1558,9 @@ flowchart TD
   n7 --> n4
 ~~~
 
-*Figure 41. Conceptual illustration of replicated sockets for connection-level HA.*
+*Figure 40. Conceptual illustration of replicated sockets for connection-level HA.*
 
-論文展示了在其測試環境中，100 Gbps Network Function 的 Client Throughput 降幅可低至 0.2%，並展示了包含網路延遲在內的 38 μs Connection Migration 結果。 這裡的 38 μs 是論文特定的連線移轉量測結果，不能直接視為包含故障偵測在內的完整 Kubernetes Failover Time。相關概念也曾出現在 2001 年的 Fine-Grained Failover Using Connection Migration，該研究探討如何透過連線移轉與應用狀態同步，減少故障對既有服務連線的影響。除了 TCP State Replication，其他值得延伸了解的技術包括： [HA/TCP 論文](https://www.usenix.org/conference/nsdi25/presentation/gu)
+論文展示了在其測試環境中，100 Gbps Network Function 的 Client Throughput 降幅可低至 0.2%，並展示了包含網路延遲在內的 38 μs Connection Migration 結果。 這裡的 38 μs 是論文特定的連線移轉量測結果，不能直接視為包含故障偵測在內的完整 Kubernetes Failover Time。相關概念也曾出現在 2001 年的 Fine-Grained Failover Using Connection Migration，該研究探討如何透過連線移轉與應用狀態同步，減少故障對既有服務連線的影響。除了 TCP State Replication，其他值得延伸了解的技術包括：
 
 | 技術 | 保護範圍 |
 | --- | --- |
@@ -1634,13 +1602,13 @@ sequenceDiagram
   Note over R:Resume from checkpoint
 ~~~
 
-*Figure 42. A replacement container restores execution from a previously saved checkpoint.*
+*Figure 41. A replacement container restores execution from a previously saved checkpoint.*
 
-Linux 上的 Checkpoint/Restore in Userspace（CRIU）可以保存及恢復支援的程序執行狀態。Kubernetes 也提供 Kubelet Checkpoint API，自 v1.30 起進入 Beta，可以透過支援此功能的 Container Runtime 建立 Container Checkpoint。 不過目前不能僅依靠這個 API，就假設 Kubernetes 已具備完整的自動跨節點 Checkpoint Failover。Checkpoint 的傳輸、儲存、還原及外部資源協調仍需要額外機制。 [Kubelet Checkpoint API 官方文件](https://kubernetes.io/docs/reference/node/kubelet-checkpoint-api/)
+Linux 上的 Checkpoint/Restore in Userspace（CRIU）可以保存及恢復支援的程序執行狀態。Kubernetes 也提供 Kubelet Checkpoint API，自 v1.30 起進入 Beta，可以透過支援此功能的 Container Runtime 建立 Container Checkpoint。 不過目前不能僅依靠這個 API，就假設 Kubernetes 已具備完整的自動跨節點 Checkpoint Failover。Checkpoint 的傳輸、儲存、還原及外部資源協調仍需要額外機制。
 
 #### Kubernetes Operator 與 CRIU（SRDS 2023）
 
-2023 年發表於 IEEE SRDS 的研究 Transparent Fault Tolerance for Stateful Applications in Kubernetes with Checkpoint/Restore，設計了一套結合 Kubernetes Operator 與 CRIU 的故障恢復方法。系統透過定期保存 Container Checkpoint，在 Node 發生故障後，於其他 Node 還原最近一次保存的狀態。研究也分析了 Checkpoint 所造成的 CPU、Memory、Network Overhead，以及故障後的中斷時間與恢復品質。 [SRDS 2023 論文](https://ktfoerster.github.io/paper/2023-srds.pdf)
+2023 年發表於 IEEE SRDS 的研究 Transparent Fault Tolerance for Stateful Applications in Kubernetes with Checkpoint/Restore，設計了一套結合 Kubernetes Operator 與 CRIU 的故障恢復方法。系統透過定期保存 Container Checkpoint，在 Node 發生故障後，於其他 Node 還原最近一次保存的狀態。研究也分析了 Checkpoint 所造成的 CPU、Memory、Network Overhead，以及故障後的中斷時間與恢復品質。
 
 #### Checkpoint Frequency 與外部狀態
 
@@ -1660,7 +1628,7 @@ flowchart TD
   n5 --> n6
 ~~~
 
-*Figure 43. Checkpoint frequency affects the amount of work that may need to be repeated.*
+*Figure 42. Checkpoint frequency affects the amount of work that may need to be repeated.*
 
 較頻繁的 Checkpoint 可以減少故障後需要重新執行的工作，但也會增加正常運作期間的資源負擔。反過來說較低的 Checkpoint Frequency 雖然能降低平時的成本，但故障後可能需要回到更早的狀態。此外即使程序成功恢復，外部 Database Transaction、遠端網路連線及其他系統資源也不一定能回到相同時間點。因此 Process Restore 仍然需要考慮外部狀態的一致性。
 
@@ -1687,7 +1655,7 @@ flowchart TD
   n7 --> n5
 ~~~
 
-*Figure 44. An asynchronous workload architecture.*
+*Figure 43. An asynchronous workload architecture.*
 
 在這類系統中，即使 Consumer 發生故障，API Server 也可能仍然正常接收請求。因此除了服務入口的 HA，我們還需要確保 Broker 與 Consumer 的故障不會導致已接受的工作遺失。
 
@@ -1712,7 +1680,7 @@ flowchart TD
   n5 -. After leader promotion .-> n4
 ~~~
 
-*Figure 45. Broker replication protects queued work against broker failures.*
+*Figure 44. Broker replication protects queued work against broker failures.*
 
 #### Broker Replication 與訊息確認
 
@@ -1720,7 +1688,7 @@ flowchart TD
 
 ### 7.2 RabbitMQ: Message Redelivery
 
-假設 Consumer A 從 RabbitMQ 取得一筆工作，但在完成前發生故障。如果使用 Manual Acknowledgement，Consumer 應在工作完成後才回傳 ACK。當 Consumer 的 Channel 或 Connection 關閉時，尚未確認的訊息可以重新進入 Queue，並由其他 Consumer 接手。 [RabbitMQ Consumer Acknowledgements 官方文件](https://www.rabbitmq.com/docs/confirms)
+假設 Consumer A 從 RabbitMQ 取得一筆工作，但在完成前發生故障。如果使用 Manual Acknowledgement，Consumer 應在工作完成後才回傳 ACK。當 Consumer 的 Channel 或 Connection 關閉時，尚未確認的訊息可以重新進入 Queue，並由其他 Consumer 接手。
 
 ~~~mermaid
 sequenceDiagram
@@ -1739,7 +1707,7 @@ sequenceDiagram
   B->>R: ACK
 ~~~
 
-*Figure 46. RabbitMQ redelivers an unacknowledged message after consumer failure.*
+*Figure 45. RabbitMQ redelivers an unacknowledged message after consumer failure.*
 
 這種機制讓工作不必綁定在某個特定 Consumer 上。不過 RabbitMQ 無法單憑 ACK 判斷應用程式的業務操作是否已經完成。例如 Consumer A 可能已經寄出 Email，但尚未回傳 ACK 就發生故障。RabbitMQ 將訊息重新投遞給 Consumer B 後，Consumer B 可能再次寄出相同的 Email。
 
@@ -1781,7 +1749,7 @@ flowchart TD
   n13 -.-> n14
 ~~~
 
-*Figure 47. Kafka partitions are reassigned when a consumer leaves the group.*
+*Figure 46. Kafka partitions are reassigned when a consumer leaves the group.*
 
 #### Committed Offset 與重複處理
 
@@ -1831,7 +1799,7 @@ flowchart TD
   n12 --> n1
 ~~~
 
-*Figure 48. Transactional deduplication prevents repeated database operations.*
+*Figure 47. Transactional deduplication prevents repeated database operations.*
 
 #### Database Transaction 與外部操作
 
@@ -1904,7 +1872,7 @@ flowchart TD
   n18 -.-> n4
 ~~~
 
-*Figure 49. Cell-based architecture limits the blast radius of a failure.*
+*Figure 48. Cell-based architecture limits the blast radius of a failure.*
 
 假設系統服務 30,000 名使用者，並將使用者平均分配至三個獨立 Cell。當其中一個 Cell 發生故障時，理想情況下只有該 Cell 所負責的 10,000 名使用者受到影響。其他 Cell 可以繼續正常提供服務。
 
@@ -1938,7 +1906,7 @@ flowchart TD
   n10 -.-> n6
 ~~~
 
-*Figure 50. A local failure can trigger a cascading failure through overload and retries.*
+*Figure 49. A local failure can trigger a cascading failure through overload and retries.*
 
 為了避免這種情況，系統通常需要額外的 Overload Protection。
 
@@ -1980,7 +1948,7 @@ flowchart TD
   n4 --> n5
 ~~~
 
-*Figure 51. Independent retries at multiple service layers can amplify downstream traffic.*
+*Figure 50. Independent retries at multiple service layers can amplify downstream traffic.*
 
 這個數字描述的是各層 Retry 疊加且都達到上限時的放大效果，實際嘗試次數仍取決於故障情況。因此設定 Retry Policy 時，需要一起考量整條服務路徑中各個元件的重試行為。
 
@@ -2016,7 +1984,7 @@ flowchart TD
   n11 --> n5
 ~~~
 
-*Figure 52. Optional features can be degraded without interrupting core functionality.*
+*Figure 51. Optional features can be degraded without interrupting core functionality.*
 
 當推薦服務無法使用時，應用程式可以顯示快取結果，或暫時隱藏推薦區域，讓使用者仍然可以瀏覽商品。這種做法稱為 Graceful Degradation。常見方式包括：
 
@@ -2061,7 +2029,7 @@ flowchart TD
   n12 -. Volume management .-> n10
 ~~~
 
-*Figure 53. Application availability depends on multiple infrastructure and application components.*
+*Figure 52. Application availability depends on multiple infrastructure and application components.*
 
 某些元件的故障不一定會立即中斷所有現有流量。例如 Kubernetes API Server 暫時無法使用時，已建立的 Service Data Plane 規則可能仍然可以正常轉送流量。但如果此時又有 Pod 發生故障，系統可能無法正常更新 Endpoint 或建立新的 Pod。這就是 Control Plane Availability 與 Data Plane Availability 的差異。
 
@@ -2081,11 +2049,11 @@ flowchart TD
 
 #### kubeadm Control Plane HA
 
-如果是透過 kubeadm 自行建立叢集，官方 HA 指南以三個以上的 Control Plane Node 為基礎，並在多個 kube-apiserver 前方配置 TCP Load Balancer。這個入口會把請求送往可用的 API Server，而 kubeadm 的 `controlPlaneEndpoint` 需要與入口位址一致。etcd 則有 Stacked 與 External 兩種配置，前者讓 etcd Member 與 Control Plane 元件共用節點，後者將 etcd 部署在獨立節點上，因此兩種配置需要的基礎設施與故障範圍也不同。 [kubeadm HA 官方指南](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/)
+如果是透過 kubeadm 自行建立叢集，官方 HA 指南以三個以上的 Control Plane Node 為基礎，並在多個 kube-apiserver 前方配置 TCP Load Balancer。這個入口會把請求送往可用的 API Server，而 kubeadm 的 `controlPlaneEndpoint` 需要與入口位址一致。etcd 則有 Stacked 與 External 兩種配置，前者讓 etcd Member 與 Control Plane 元件共用節點，後者將 etcd 部署在獨立節點上，因此兩種配置需要的基礎設施與故障範圍也不同。
 
 #### HAProxy、Keepalived 與元件角色
 
-Mirantis 的 MCP Q4'18 架構文件展示了 HAProxy 與 Keepalived 的搭配方式，由 HAProxy 將 API 請求分配給多個 kube-apiserver，再由 Keepalived 管理 Proxy 入口的 VIP。在該架構中，API Server 可以同時處理請求，而 kube-scheduler 與 kube-controller-manager 各自透過 Leader Election 決定執行工作的 instance。這份文件描述的是舊版 MCP 配置，頁面也已標示自 MCP 2019.2.5 起停止支援其中的 Kubernetes 元件，引用時需要保留這個版本背景。 [Mirantis MCP Q4'18 架構文件](https://docs.mirantis.com/mcp/q4-18/mcp-ref-arch/kubernetes-cluster-plan/kubernetes-ha.html)
+Mirantis 的 MCP Q4'18 架構文件展示了 HAProxy 與 Keepalived 的搭配方式，由 HAProxy 將 API 請求分配給多個 kube-apiserver，再由 Keepalived 管理 Proxy 入口的 VIP。在該架構中，API Server 可以同時處理請求，而 kube-scheduler 與 kube-controller-manager 各自透過 Leader Election 決定執行工作的 instance。這份文件描述的是舊版 MCP 配置，頁面也已標示自 MCP 2019.2.5 起停止支援其中的 Kubernetes 元件，引用時需要保留這個版本背景。
 
 ## 9. Evaluating High Availability Through Failure Injection
 
@@ -2122,7 +2090,7 @@ flowchart TD
   n1 -. Metrics .-> n12
 ~~~
 
-*Figure 54. Proposed experimental environment for evaluating service failover.*
+*Figure 53. Proposed experimental environment for evaluating service failover.*
 
 實驗環境包含以下元件：
 
@@ -2185,7 +2153,7 @@ sequenceDiagram
   K->>K: Create replacement Pod
 ~~~
 
-*Figure 55. Proposed observation points during a backend Pod failure.*
+*Figure 54. Proposed observation points during a backend Pod failure.*
 
 這個實驗需要區分兩個時間點：
 
@@ -2214,7 +2182,7 @@ sequenceDiagram
   B->>C: Response
 ~~~
 
-*Figure 56. Proposed observation points during VIP ownership transfer.*
+*Figure 55. Proposed observation points during VIP ownership transfer.*
 
 可以透過下列工具觀察 MAC Address 與 Neighbor Cache 的變化：
 
@@ -2265,7 +2233,7 @@ sequenceDiagram
   H->>C: Response
 ~~~
 
-*Figure 57. Proposed observation points during proxy-based failover.*
+*Figure 56. Proposed observation points during proxy-based failover.*
 
 可以調整 HAProxy 的 Health Check 參數，觀察不同設定對故障切換的影響。
 
@@ -2307,7 +2275,7 @@ flowchart TD
   n8 -.-> n4
 ~~~
 
-*Figure 58. Proposed leader election recovery timeline.*
+*Figure 57. Proposed leader election recovery timeline.*
 
 #### Network Partition
 
@@ -2379,7 +2347,7 @@ flowchart TD
   n5 -->|Capacity recovery| n6
 ~~~
 
-*Figure 59. Different phases of service recovery.*
+*Figure 58. Different phases of service recovery.*
 
 #### Failure Detection Time
 
@@ -2427,7 +2395,7 @@ flowchart TD
   n4 --> n5
 ~~~
 
-*Figure 60. Conceptual illustration of service availability during failure and recovery. Not measured experimental data.*
+*Figure 59. Conceptual illustration of service availability during failure and recovery. Not measured experimental data.*
 
 完整的評估可以使用以下指標：
 
@@ -2535,7 +2503,7 @@ flowchart TD
   n1 -.-> n23
 ~~~
 
-*Figure 61. Selecting HA mechanisms based on service recovery requirements.*
+*Figure 60. Selecting HA mechanisms based on service recovery requirements.*
 
 例如對一個 Stateless REST API 而言，以下配置可能已經可以滿足其可用性需求：
 
@@ -2554,7 +2522,7 @@ flowchart TD
   n3 --> n6
 ~~~
 
-*Figure 62. A basic HA architecture for a stateless application.*
+*Figure 61. A basic HA architecture for a stateless application.*
 
 但如果應用程式需要維持使用者 Session、背景工作及持久化資料，就可能需要更完整的架構。
 
@@ -2603,7 +2571,7 @@ flowchart TD
   n17 -. Promotion / Fencing .-> n11
 ~~~
 
-*Figure 63. Combining multiple HA mechanisms to protect traffic, application state, persistent data and asynchronous work.*
+*Figure 62. Combining multiple HA mechanisms to protect traffic, application state, persistent data and asynchronous work.*
 
 在這套架構中，每一個 HA 機制都負責不同的問題：
 
@@ -2641,6 +2609,7 @@ flowchart TD
 | [Kubernetes — StatefulSets](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/) | Stateful Workloads |
 | [Kubernetes — Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) | Persistent Storage |
 | [Kubernetes — Kubelet Checkpoint API](https://kubernetes.io/docs/reference/node/kubelet-checkpoint-api/) | Checkpoint/Restore |
+| [Amazon EKS — Route internet traffic with AWS Load Balancer Controller](https://docs.aws.amazon.com/eks/latest/userguide/aws-load-balancer-controller.html) | ALB／NLB 整合、Figure 16 圖片來源 |
 | [Kubernetes — Creating Highly Available Clusters with kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/) | Control Plane HA、API Server Load Balancer、etcd Topology |
 | [Kubernetes Multi-Cluster Services API](https://github.com/kubernetes-sigs/mcs-api) | Multi-Cluster Service Discovery |
 | [Gateway API](https://gateway-api.sigs.k8s.io/) | Gateway、Traffic Management |
@@ -2690,13 +2659,15 @@ flowchart TD
 | [Google SRE — Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/) | Cascading Failure |
 | [Google SRE — Managing Critical State](https://sre.google/sre-book/managing-critical-state/) | Distributed Consensus |
 | [Chaos Mesh](https://chaos-mesh.org/docs/) | Failure Injection |
+| [Leila Vayghan — Availability and Storage Autoscaling of Stateful Workloads on Kubernetes](https://www.youtube.com/watch?v=a0aNdOUDqhA) | KubeCon Europe 2023、Shopify Elasticsearch、Figure 1 圖片來源（投影片第 9 頁） |
+| [Shopify — Building Resilient GraphQL APIs Using Idempotency](https://shopify.engineering/building-resilient-graphql-apis-using-idempotency) | Payment Service、Idempotency Key、Recovery Point |
 | [Mirantis — High availability in Kubernetes](https://docs.mirantis.com/mcp/q4-18/mcp-ref-arch/kubernetes-cluster-plan/kubernetes-ha.html) | HAProxy、Keepalived、Control Plane 元件角色（MCP Q4'18 歷史架構） |
 | [Salwan Mohamed — Building a Production-Grade, High-Availability Kubernetes Cluster with kubeadm: A Platform Engineer's Guide](https://medium.com/@salwan.mohamed/building-a-production-grade-high-availability-kubernetes-cluster-with-kubeadm-a-platform-3951dea0fa9a) | kubeadm、External etcd、HAProxy／Keepalived 部署案例（2025） |
 
 ### 11.5 Academic Papers
 
 - H. Gu, A. J. Mashtizadeh and B. Wong, "HA/TCP: A Reliable and Scalable Framework for TCP Network Functions," in Proceedings of the 22nd USENIX Symposium on Networked Systems Design and Implementation (NSDI 25), pp. 899-914, 2025. [USENIX](https://www.usenix.org/conference/nsdi25/presentation/gu).
-- H. Schmidt, Z. Rejiba, R. Eidenbenz and K.-T. Förster, "Transparent Fault Tolerance for Stateful Applications in Kubernetes with Checkpoint/Restore," in 2023 42nd International Symposium on Reliable Distributed Systems (SRDS), pp. 129-139, 2023, doi: [10.1109/SRDS60354.2023.00022](https://doi.org/10.1109/SRDS60354.2023.00022).
+- H. Schmidt, Z. Rejiba, R. Eidenbenz and K.-T. Förster, "Transparent Fault Tolerance for Stateful Applications in Kubernetes with Checkpoint/Restore," in 2023 42nd International Symposium on Reliable Distributed Systems (SRDS), pp. 129-139, 2023, doi: [10.1109/SRDS60354.2023.00022](https://doi.org/10.1109/SRDS60354.2023.00022). [全文](https://ktfoerster.github.io/paper/2023-srds.pdf).
 - B. Ramasamy, Y. Na, W. Kim, K. Chea and J. Kim, "HACM: High Availability Control Method in Container-Based Microservice Applications Over Multiple Clusters," in IEEE Access, vol. 11, pp. 3461-3471, 2023, doi: [10.1109/ACCESS.2022.3233159](https://doi.org/10.1109/ACCESS.2022.3233159).
 - A. C. Snoeren, D. G. Andersen and H. Balakrishnan, "Fine-Grained Failover Using Connection Migration," in Proceedings of the 3rd USENIX Symposium on Internet Technologies and Systems (USITS 01), pp. 221-232, 2001. [USENIX](https://usenix.org/legacy/publications/library/proceedings/usits01/full_papers/snoeren/snoeren_html/index.html).
 - D. Ongaro and J. Ousterhout, "In Search of an Understandable Consensus Algorithm," in Proceedings of the 2014 USENIX Annual Technical Conference (USENIX ATC 14), pp. 305-319, 2014. [USENIX](https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro).
