@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/3gpp/img18.png"/><link rel="preload" as="image" href="/images/3gpp/img19.png"/><link rel="preload" as="image" href="/images/3gpp/img20.png"/><link rel="preload" as="image" href="/images/3gpp/img21.png"/><link rel="preload" as="image" href="/images/3gpp/img22.png"/><link rel="preload" as="image" href="/images/3gpp/img23.png"/><link rel="preload" as="image" href="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=400"/><link rel="preload" as="image" href="/images/3gpp/img4.png"/><link rel="preload" as="image" href="/images/3gpp/img1.png"/><title>3GPP - Multi connectivity involving NTN-based NG-RAN — Kiki Huang</title><meta name="description" content="Multi connectivity 是指 UE 連接多種通訊協定，例如說現在的手機可以支援藍芽、WiFi、4G 和 5G 等等。在剛剛的介紹裡可以發現當通訊的工作搬移到太空後，勢必會有時間延遲的問題。因此，有的人就想到可以使用 Multi-Connectivity 來解決「不穩定、不均勻、不足」的..."/><link rel="canonical" href="https://ki225.github.io/blog/3GPP-Multi-connectivity-involving-NTN-based-NG-RAN/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="3GPP - Multi connectivity involving NTN-based NG-RAN"/><meta property="og:description" content="Multi connectivity 是指 UE 連接多種通訊協定，例如說現在的手機可以支援藍芽、WiFi、4G 和 5G 等等。在剛剛的介紹裡可以發現當通訊的工作搬移到太空後，勢必會有時間延遲的問題。因此，有的人就想到可以使用 Multi-Connectivity 來解決「不穩定、不均勻、不足」的..."/><meta property="og:url" content="https://ki225.github.io/blog/3GPP-Multi-connectivity-involving-NTN-based-NG-RAN/"/><meta property="og:image" content="https://ki225.github.io/images/3gpp/img18.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"3GPP - Multi connectivity involving NTN-based NG-RAN","description":"Multi connectivity 是指 UE 連接多種通訊協定，例如說現在的手機可以支援藍芽、WiFi、4G 和 5G 等等。在剛剛的介紹裡可以發現當通訊的工作搬移到太空後，勢必會有時間延遲的問題。因此，有的人就想到可以使用 Multi-Connectivity 來解決「不穩定、不均勻、不足」的...","mainEntityOfPage":"https://ki225.github.io/blog/3GPP-Multi-connectivity-involving-NTN-based-NG-RAN/","image":"https://ki225.github.io/images/3gpp/img18.png","datePublished":"2025-11-18","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>3GPP</span><span>•</span><span>Nov 18, 2025</span><span>•</span><span>3 min read</span></div></div></div><h1>3GPP - Multi connectivity involving NTN-based NG-RAN</h1><div class="article-tags-header"><span class="tag">3gpp</span></div></header><div class="article-body"><h2 id="multi-connectivity-involving-ntn-based-ng-ran">Multi connectivity involving NTN-based NG-RAN</h2>
+<h3 id="multi-connectivity">Multi connectivity</h3>
+<p>Multi connectivity 是指 UE 連接多種通訊協定，例如說現在的手機可以支援藍芽、WiFi、4G 和 5G 等等。在剛剛的介紹裡可以發現當通訊的工作搬移到太空後，勢必會有時間延遲的問題。因此，有的人就想到可以使用 Multi-Connectivity 來解決「不穩定、不均勻、不足」的無線連線品質。</p>
+<p><img src="/images/3gpp/img18.png" alt="alt text" node="[object Object]"/></p>
+<ul>
+<li>根據 TS 22.261 所描述的多種服務情境（如住宅區、車輛、高速鐵路、飛機上等使用者），結合地面與非地面接取可在資料速率與可靠度方面達成目標的服務效能。</li>
+<li>在服務不足地區，地面網路（例如 LTE）在小區邊緣的頻寬可能受限；若加入 NTN 型 NG-RAN，可協助達成預期的使用者體驗資料速率。</li>
+<li>在某些情境，例如高速鐵路沿線的服務區域可能不均勻，引入 NTN 多重連線可提供目標等級的可靠度。</li>
+<li>多重連線可以發生在：
+<ul>
+<li>上行（UL）</li>
+<li>下行（DL）</li>
+<li>或上下行同時</li>
+</ul>
+</li>
+</ul>
+<h3 id="multi-connectivity---transparent-ntn--地面基地台">Multi connectivity - Transparent NTN + 地面基地台</h3>
+<p>以下圖為例子，一個使用者設備（UE）同時透過 透明式（transparent）NTN 型 NG-RAN 與 地面蜂巢式（cellular）NG-RAN 連接至 5G 核心網（5GCN），形成 Dual Connectivity。兩個 gNB 之間用 Xn 互連，以實現</p>
+<ul>
+<li>讓兩個 gNB 分享 UE 的狀態、buffer、PDCP split</li>
+<li>協調 UL/DL 哪些流量走衛星，哪些走地面</li>
+<li>避免 handover、切換中斷</li>
+</ul>
+<p>但若要形成這個情境，和衛星連接的 NTN Gateway 需要位於該地面行動網路（PLMN） 的覆蓋區域內</p>
+<p><img src="/images/3gpp/img19.png" alt="alt text" node="[object Object]"/></p>
+<p>如圖所示，兩條路徑最後都進到 NG 介面（NG-C / NG-U）、5GC（AMF、UPF）與 Data Network（DN，例如 Internet），但究竟是如何把 QoS flows 透過不同 Bearer 分別送到兩個 gNB？</p>
+<h4 id="如何把-qos-flows-透過不同-bearer-分別送到兩個-gnb">如何把 QoS flows 透過不同 Bearer 分別送到兩個 gNB？</h4>
+<p>我們就可以從下圖看到 UE 裡面有三條不同的資料通道：MCG、SCG、Split。</p>
+<p><img src="/images/3gpp/img20.png" alt="alt text" node="[object Object]"/></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th><strong>項目</strong></th><th><strong>MCG Bearer</strong></th><th><strong>SCG Bearer</strong></th><th><strong>Split Bearer</strong></th></tr></thead><tbody><tr><td><strong>全名</strong></td><td>Master Cell Group Bearer</td><td>Secondary Cell Group Bearer</td><td>Split Bearer</td></tr><tr><td><strong>走哪個節點？</strong></td><td>主 gNB（MN）</td><td>副 gNB（SN）</td><td><strong>MN + SN 同時</strong></td></tr><tr><td><strong>典型網路類型</strong></td><td>地面基站（Terrestrial）</td><td>衛星 NTN（LEO / GEO）或另一地面 gNB</td><td>地面 + 衛星／雙 gNB</td></tr><tr><td><strong>PDCP 處理位置</strong></td><td>MN</td><td>SN</td><td><strong>MN（PDCP負責分流）</strong></td></tr><tr><td><strong>RLC / MAC 層</strong></td><td>MN RLC / MN MAC</td><td>SN RLC / SN MAC</td><td>同時 MN RLC + SN RLC；MN MAC + SN MAC</td></tr><tr><td><strong>用途 / 流量特性</strong></td><td>低延遲、控制流量、可靠性要求高</td><td>高吞吐量、不敏感延遲的大流量</td><td><strong>需要聚合頻寬的流量</strong>（吞吐最大化）</td></tr><tr><td><strong>是否支援負載分散？</strong></td><td>否</td><td>否</td><td><strong>是（PDCP 分拆 UL / DL）</strong></td></tr><tr><td><strong>是否支援路徑備援？</strong></td><td>部分</td><td>部分</td><td><strong>完整備援（兩路同時存在）</strong></td></tr><tr><td><strong>適用場景</strong></td><td>地面訊號優、延遲敏感，重要的資訊</td><td>偏遠地區、衛星覆蓋、地網弱，用於影音串流這種需要大頻寬但不用可靠性的</td><td><strong>地面 + 衛星協同最佳化</strong>，用於分流</td></tr><tr><td><strong>使用 NTN 的情況</strong></td><td>不常用（延遲大）</td><td>常用（衛星單一路徑）</td><td><strong>最常用於 NTN Multi-Connectivity</strong></td></tr></tbody></table>
+<h3 id="multi-connectivity---兩個-transparent-ntn">Multi connectivity - 兩個 Transparent NTN</h3>
+<p>剛剛介紹完「衛星」與「地面基地台」的情形，接著要介紹兩個透明式（Transparent）NTN 型 NG-RAN 進行組合的情境。以下情境是 UE 同時透過兩個不同的透明 NTN（兩顆衛星 / 兩個衛星系統）連線到兩個 gNB，並在核心網路端彙整，這種架構特別適合在完全沒有地面網路覆蓋（unserved areas）的情況下，為 UE 提供服務。</p>
+<p>在這個情境下這兩者可以是兩個 GEO（地球同步軌道）系統，或兩個 LEO（低軌道衛星）系統，或一個 GEO + 一個 LEO 的組合，這樣的組合特別適用於無地面基礎建設的地區（unserved areas），用來為 UE 提供服務。</p>
+<ul>
+<li>LEO NTN 型 NG-RAN 具有較低的延遲，可用來承載延遲敏感的流量。</li>
+<li>GEO NTN 型 NG-RAN 則提供較大的頻寬，可幫助達成目標的資料吞吐量需求。</li>
+</ul>
+<p>不過目前的手機難以接收 GEO 和 LEO 的訊號，所以目前只有 SOS 緊急功能</p>
+<p><img src="/images/3gpp/img21.png" alt="alt text" node="[object Object]"/></p>
+<h3 id="multi-connectivity---regenerative-ntn--地面基站">Multi connectivity - Regenerative NTN + 地面基站</h3>
+<p>再生式 NTN 型 NG-RAN（衛星上搭載 gNB-DU）與地面型 NG-RAN 進行組合的多重連線架構也是值得考慮的情境，此組合特別適用於地面網路覆蓋不足（underserved areas）的區域，以提供 UE 更佳的服務。</p>
+<p><img src="/images/3gpp/img22.png" alt="alt text" node="[object Object]"/></p>
+<h3 id="multi-connectivity---兩個-regenerative-ntn">Multi connectivity - 兩個 Regenerative NTN</h3>
+<p>將兩個再生式（regenerative）NTN 型 NG-RAN（衛星上搭載 gNB）進行組合 ── 不論是兩個 GEO、兩個 LEO，或是 GEO 與 LEO 的混合 ── 並在衛星間具備星間鏈路（Inter Satellite Links, ISL），也是值得考慮的架構，用於為**無地面覆蓋（unserved areas）**的 UE 提供服務。然而 Regenerative NTN 型 NG-RAN（衛星搭載 gNB）與地面型 NG-RAN（NR 或 LTE）之間的多重連線在此並未納入規範，因為 Xn 協定在「上行回傳鏈路（Feeder link）／衛星無線介面」上傳輸的可行性仍屬於 FFS（For Further Study）。</p>
+<p><img src="/images/3gpp/img23.png" alt="alt text" node="[object Object]"/></p>
+<h3 id="ng-ran-影響">NG-RAN 影響</h3>
+<p>前面的章節介紹了不同的多種連結架構，而不同的架構會帶來不同的影響，像是控制面（CP）和使用者面（UP）在不同位置終止，就會對延遲與 buffer 需求造成差異。</p>
+<p>這邊要總結 NTN + 地面基地台的 Dual Connectivity（DC）會遇到什麼事</p>
+<ul>
+<li>Transparent NTN：衛星只是 relay → CP/UP 都終止在地面
+<ul>
+<li>DC 需要的 Xn、NG、F1… 通通在地面跑，不需要上衛星 → 問題最少</li>
+<li>但仍然有長延遲（衛星 → 地面）需要增加 buffer。</li>
+</ul>
+</li>
+<li>Regenerative NTN
+<ul>
+<li>控制面 CP 在地面終止 → 要求 F1AP 必須能忍受衛星巨大的 RTT（幾百 ms）</li>
+<li>使用者面 UP
+<ul>
+<li>Xn leg（地面 eNB/gNB ↔ 地面 gNB-CU）→ 不受衛星影響，延遲正常。</li>
+<li>F1 leg（DU 在衛星 ↔ CU 在地面）→ 延遲巨大（SRI往返延遲）</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/3GPP-Radio-Layer-1-issues-and-related-solutions/" data-discover="true"><img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=400" alt="3GPP - Radio Layer 1 issues and related solutions"/><div><h4>3GPP - Radio Layer 1 issues and related solutions</h4><span class="related-category">3GPP</span></div></a><a class="related-card" href="/blog/3GPP-Transparent-satellite-based-NG-RAN-architecture/" data-discover="true"><img src="/images/3gpp/img4.png" alt="3GPP - Transparent satellite based NG-RAN architecture"/><div><h4>3GPP - Transparent satellite based NG-RAN architecture</h4><span class="related-category">3GPP</span></div></a><a class="related-card" href="/blog/3GPP-%E9%9D%9E%E5%9C%B0%E9%9D%A2%E7%B6%B2%E8%B7%AF-NTN/" data-discover="true"><img src="/images/3gpp/img1.png" alt="3GPP - 非地面網路 NTN"/><div><h4>3GPP - 非地面網路 NTN</h4><span class="related-category">3GPP</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/AWS/credentials/img1.png"/><link rel="preload" as="image" href="/images/AWS/credentials/img2.png"/><link rel="preload" as="image" href="/images/AWS/capa-under-the-hood/capa-eks.png"/><link rel="preload" as="image" href="/images/AWS/beyond-terraform/capi-concepts.svg"/><link rel="preload" as="image" href="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png"/><title>跨帳戶代理建立 AWS 資源 — Kiki Huang</title><meta name="description" content="在實習的某一天，我的 mentor 在與我們聊工作的時候突然讓我們去試著透過自己的帳號部署資源到其他帳號，這突如其來的任務對於剛進實習的我們來說很是不解，於是 mentor 就和我們進一步說明了這個任務的背景情境。 在現今雲端服務的運作中，許多公司需要協助客戶建置和管理雲端資源，這不僅是技術層面的挑..."/><link rel="canonical" href="https://ki225.github.io/blog/Building-Across-Different-Acc-With-Credential/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="跨帳戶代理建立 AWS 資源"/><meta property="og:description" content="在實習的某一天，我的 mentor 在與我們聊工作的時候突然讓我們去試著透過自己的帳號部署資源到其他帳號，這突如其來的任務對於剛進實習的我們來說很是不解，於是 mentor 就和我們進一步說明了這個任務的背景情境。 在現今雲端服務的運作中，許多公司需要協助客戶建置和管理雲端資源，這不僅是技術層面的挑..."/><meta property="og:url" content="https://ki225.github.io/blog/Building-Across-Different-Acc-With-Credential/"/><meta property="og:image" content="https://ki225.github.io/images/AWS/credentials/img1.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"跨帳戶代理建立 AWS 資源","description":"在實習的某一天，我的 mentor 在與我們聊工作的時候突然讓我們去試著透過自己的帳號部署資源到其他帳號，這突如其來的任務對於剛進實習的我們來說很是不解，於是 mentor 就和我們進一步說明了這個任務的背景情境。 在現今雲端服務的運作中，許多公司需要協助客戶建置和管理雲端資源，這不僅是技術層面的挑...","mainEntityOfPage":"https://ki225.github.io/blog/Building-Across-Different-Acc-With-Credential/","image":"https://ki225.github.io/images/AWS/credentials/img1.png","datePublished":"2024-08-16","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>AWS</span><span>•</span><span>Aug 16, 2024</span><span>•</span><span>3 min read</span></div></div></div><h1>跨帳戶代理建立 AWS 資源</h1><div class="article-tags-header"><span class="tag">AWS</span><span class="tag">credentials</span><span class="tag">deployment-cross-acc</span></div></header><div class="article-body"><p>在實習的某一天，我的 mentor 在與我們聊工作的時候突然讓我們去試著透過自己的帳號部署資源到其他帳號，這突如其來的任務對於剛進實習的我們來說很是不解，於是 mentor 就和我們進一步說明了這個任務的背景情境。</p>
+<p>在現今雲端服務的運作中，許多公司需要協助客戶建置和管理雲端資源，這不僅是技術層面的挑戰，也涉及跨帳號操作的複雜性。但為什麼這些公司不自己建資源呢? 又或是為什麼客戶不直接給受委託的公司自己的帳密來部署呢? 接下來我們用一個簡單的部署情境來介紹背景和實作。</p>
+<p><img src="/images/AWS/credentials/img1.png" alt="image" node="[object Object]"/></p>
+<h2 id="故事情境">故事情境</h2>
+<p>假設有一家名為 A公司的企業，專門提供雲端安全服務，協助客戶在雲端上部署各式各樣的資安防護工具。近期，B公司是 A公司的客戶，B公司有一個新創電商平台，對於網站安全非常重視，尤其是面對 DDoS 攻擊和網站流量篩選需求。B公司希望能夠透過 AWS 上的 Web Application Firewall (WAF) 保護他們的網站，免受惡意流量的威脅。為什麼 B公司不自己建立 WAF 資源呢? B公司雖然有雲端基礎架構的相關知識，但他們的工程團隊專注於開發和維護平台功能，資安防護是他們的次要任務，因此 B公司選擇外包這項工作，交由 A公司來協助他們在 AWS 上部署並管理 WAF。</p>
+<p>A公司的雲端工程師小李被指派協助B公司建置 AWS WAF。小李要負責設置防火牆規則、配置 AWS WAF 並將它綁定到 B公司現有的 Application Load Balancer (ALB)，從而實現對 B公司網站的保護。但小李沒辦法拿到 B 公司的 AWS 帳戶密碼，這是為什麼呢?</p>
+<h3 id="實施最小權限原則-least-privilege-access">實施最小權限原則 (least privilege access)</h3>
+<p>這是出於安全性考量中的最小權限原則。試想一下，如果 A公司員工直接使用 B公司的 AWS root user、IAM user，這樣會違反基本的資安原則，讓人員獲得過多不必要的權限，並增加帳號被濫用的風險。尤其是在涉及敏感操作（如修改 IAM 角色、配置防火牆規則）時，這樣的做法會讓客戶的雲端資源暴露於潛在的風險之中。</p>
+<h3 id="實踐方案-假設角色assume-role與信任關係機制">實踐方案: 假設角色（Assume Role）與信任關係機制</h3>
+<ul>
+<li>設定 IAM 角色：小李在 A公司帳號中建立了一個特定環境(執行 IaC 的環境)中的 IAM 角色，並將其設定為可以假設 B公司帳號中的角色。這樣，A公司員工就能夠無需直接訪問 B公司的帳號密碼，便可在 B公司帳號內進行必要的操作。</li>
+<li>建立信任關係：小李為了確保 B公司願意授權 A公司進行操作，必須讓 B公司同仁在 B公司帳號內建立與 A公司的信任關係。這通常是由 B公司提供的一個 IAM 角色，並允許 A公司使用這個角色執行特定的操作。例如，B公司設置的 IAM 角色允許 A公司部署 WAF，並且授權給 A公司對應的 EC2 實例來操作。</li>
+</ul>
+<h3 id="換一個生活化的例子說明上述情況">換一個生活化的例子說明上述情況</h3>
+<p>假設小華有一間他自己整理的倉庫，裡面放著很多貴重的物品（比如書籍、紀錄片等），他需要請清潔工幫忙整理倉庫，但是又不想讓清潔工直接擁有倉庫的鑰匙，因為他不想讓清潔工隨時都能進入倉庫。</p>
+<p>為了讓清潔工幫忙整理倉庫，小華決定設置一個特殊的“訪客證明”。這個訪客證明只授權清潔工在特定時間內進入倉庫，並且只能做一些整理的工作，比如清理書架或整理箱子，而不是隨意拿走倉庫裡的東西。小華會告訴清潔工，當他需要進入倉庫時，可以使用這個特殊的訪客證明，且這個證明有註明使用對象只有那位清潔工，所以他無法把證明借給別人，確保其他人無法隨便進入倉庫。</p>
+<p>針對上述故事和我們原文的情境對照如下:</p>
+<ul>
+<li>訪客證明: 這就像 B 公司提供給 A 公司的 IAM 角色</li>
+<li>清潔工: A公司帳號用來執行 IaC 的 IAM 角色</li>
+<li>小華只信任清潔工來做整理打掃的動作:  B 公司設定的 IAM 角色透過 trust relationship 來信任 A 公司的 role</li>
+</ul>
+<h2 id="實踐">實踐</h2>
+<p>接下來我們要針對原本 A 公司與 B 公司的情境，透過 Tarraform 實際部署 WAF 資源。</p>
+<h3 id="決定我們需要什麼">決定我們需要什麼?</h3>
+<p>為了讓程式設計師在不進入客戶帳戶的情況下完成這項任務，我們需要從公司帳戶到客戶帳戶建立一個隧道。因此，我們需要兩個 <code node="[object Object]">IAM-角色的 arn</code>。此外，我們還需要知道哪些資源應該由 WAF 保護。因此，我們所需要的有：</p>
+<ol>
+<li>2 個 IAM role 的 arn
+<ul>
+<li>公司的帳戶用於程式設計師</li>
+<li>客戶的假設角色</li>
+</ul>
+</li>
+<li>哪些資源將與 WAF 關聯</li>
+</ol>
+<h3 id="設定-iam-角色-為工作環境創建角色">設定 IAM 角色: 為工作環境創建角色</h3>
+<p>讓我們繼續處理我們所需要的 IAM 角色。第一個是在 A公司帳戶中。由於工作環境是在 A 公司的機器 EC2 中，我們根據以下需求來創建角色：</p>
+<ul>
+<li>Trusted entity type：Trusted entity type</li>
+<li>use case：EC2（這樣我們就可以將它附加到 EC2 實例）</li>
+</ul>
+<p><img src="/images/AWS/credentials/img2.png" alt="image" node="[object Object]"/></p>
+<p>A 公司帳戶中的 IAM 角色將如下所示：</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-json" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>    </span><span class="token" style="color:#9cdcfe">&quot;Version&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;2012-10-17&quot;</span><span class="token" style="color:#d4d4d4">,</span><span>
+</span><span>    </span><span class="token" style="color:#9cdcfe">&quot;Statement&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#d4d4d4">[</span><span>
+</span><span>        </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>            </span><span class="token" style="color:#9cdcfe">&quot;Effect&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;Allow&quot;</span><span class="token" style="color:#d4d4d4">,</span><span>
+</span><span>            </span><span class="token" style="color:#9cdcfe">&quot;Principal&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>                </span><span class="token" style="color:#9cdcfe">&quot;Service&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;ec2.amazonaws.com&quot;</span><span>
+</span><span>            </span><span class="token" style="color:#d4d4d4">}</span><span class="token" style="color:#d4d4d4">,</span><span>
+</span><span>            </span><span class="token" style="color:#9cdcfe">&quot;Action&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;sts:AssumeRole&quot;</span><span>
+</span><span>        </span><span class="token" style="color:#d4d4d4">}</span><span>
+</span><span>    </span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span></span><span class="token" style="color:#d4d4d4">}</span></code></div></pre>
+<h3 id="設定-iam-角色-從客戶獲取認證並建立信任關係">設定 IAM 角色: 從客戶獲取認證並建立信任關係</h3>
+<p>另一個角色是在客戶 (B公司) 帳戶中。此角色應該擁有足夠的權限來建立目標資源，假設是 AdminRole。在 A公司開始創建 Terraform 文件之前，我們需要先建立兩間公司的信任關係，如此一來就可以透過信任關係，表示客戶允許你在他們的帳戶中執行某些操作。</p>
+<p>例如，以下是客戶 (B公司) 角色的 trust relationship policy：</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-json" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>    </span><span class="token" style="color:#9cdcfe">&quot;Version&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;2012-10-17&quot;</span><span class="token" style="color:#d4d4d4">,</span><span>
+</span><span>    </span><span class="token" style="color:#9cdcfe">&quot;Statement&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#d4d4d4">[</span><span>
+</span><span>        </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>            </span><span class="token" style="color:#9cdcfe">&quot;Effect&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;Allow&quot;</span><span class="token" style="color:#d4d4d4">,</span><span>
+</span><span>            </span><span class="token" style="color:#9cdcfe">&quot;Principal&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>                </span><span class="token" style="color:#9cdcfe">&quot;Service&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;ec2.amazonaws.com&quot;</span><span class="token" style="color:#d4d4d4">,</span><span>
+</span><span>                </span><span class="token" style="color:#9cdcfe">&quot;AWS&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;arn:aws:iam::&lt;COMPANYA_ACC_ID&gt;:role/&lt;COMPANYA_IAM_ROLE&gt;&quot;</span><span>
+</span><span>            </span><span class="token" style="color:#d4d4d4">}</span><span class="token" style="color:#d4d4d4">,</span><span>
+</span><span>            </span><span class="token" style="color:#9cdcfe">&quot;Action&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;sts:AssumeRole&quot;</span><span class="token" style="color:#d4d4d4">,</span><span>
+</span><span>            </span><span class="token" style="color:#9cdcfe">&quot;Condition&quot;</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span class="token" style="color:#d4d4d4">}</span><span>
+</span><span>        </span><span class="token" style="color:#d4d4d4">}</span><span>
+</span><span>    </span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span></span><span class="token" style="color:#d4d4d4">}</span></code></div></pre>
+<p>讓我們逐步解析 &quot;Statement&quot; 部分：</p>
+<ul>
+<li>Effect
+<ul>
+<li>指定該聲明是否允許或拒絕訪問</li>
+<li>&quot;Allow&quot; 表示允許指定的操作</li>
+</ul>
+</li>
+<li>Principal
+<ul>
+<li>指定允許或拒絕訪問資源的實體（使用者、服務或帳戶）</li>
+<li>在這個例子中，它允許 EC2 服務和特定的 IAM 角色來假設此角色</li>
+</ul>
+</li>
+<li>Action
+<ul>
+<li>指定允許或拒絕的操作</li>
+<li>在這個例子中它允許假設此角色</li>
+</ul>
+</li>
+<li>Condition
+<ul>
+<li>指定此政策生效的條件</li>
+<li>空對象意味著沒有應用額外條件</li>
+</ul>
+</li>
+</ul>
+<h3 id="部署過程中的角色假設">部署過程中的角色假設</h3>
+<p>A 公司將在 EC2 環境中使用 Terraform 文件來完成此任務，因此 A 公司需要在 tf 文件中定義客戶 (B 公司)的資訊。首先定義一個 provider：</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-hcl" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#6a9955"># Provider 配置</span><span>
+</span><span></span><span class="token" style="color:#569CD6">provider</span><span class="token type" style="color:#9cdcfe"> &quot;aws&quot; </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>      </span><span class="token" style="color:#9cdcfe">alias</span><span>  </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;customer&quot;</span><span>
+</span><span>      </span><span class="token" style="color:#9cdcfe">region</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;us-east-1&quot;</span><span>
+</span><span>      </span><span class="token" style="color:#569CD6">assume_role</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>            </span><span class="token" style="color:#9cdcfe">role_arn</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;arn:aws:iam::&lt;CUSTOMER_ACC_ID&gt;:role/&lt;CUSTOMER_ROLE_NAME&gt;&quot;</span><span>
+</span><span>      </span><span class="token" style="color:#d4d4d4">}</span><span>
+</span><span></span><span class="token" style="color:#d4d4d4">}</span></code></div></pre>
+<p>這樣，A 公司就可以在客戶的帳戶中獲取現有的資源：</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-hcl" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#569CD6">data </span><span class="token type" style="color:#9cdcfe">&quot;aws_lb&quot;</span><span> </span><span class="token" style="color:#ce9178">&quot;target_alb&quot;</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">provider</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> aws.waf
+</span><span>  </span><span class="token" style="color:#9cdcfe">name</span><span>     </span><span class="token" style="color:#d4d4d4">=</span><span> var.alb_name
+</span><span></span><span class="token" style="color:#d4d4d4">}</span></code></div></pre>
+<p>此外，如果有資源將在客戶帳戶中創建，而不是A公司帳戶中，就可以像下面這樣定義：</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-hcl" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#6a9955"># 範例：使用公司帳戶在客戶帳戶中建立 WAF</span><span>
+</span><span></span><span class="token" style="color:#569CD6">resource </span><span class="token type" style="color:#9cdcfe">&quot;aws_wafv2_web_acl&quot;</span><span> </span><span class="token" style="color:#ce9178">&quot;customer_waf_acl&quot;</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>  </span><span class="token" style="color:#6a9955"># provider: 定義該資源的目標</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">provider</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> aws.customer 
+</span><span>  </span><span class="token" style="color:#9cdcfe">name</span><span>        </span><span class="token" style="color:#d4d4d4">=</span><span> ...
+</span><span>  </span><span class="token" style="color:#9cdcfe">description</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> ...
+</span><span>  </span><span class="token" style="color:#9cdcfe">scope</span><span>       </span><span class="token" style="color:#d4d4d4">=</span><span> ...
+</span>
+<span>  </span><span class="token" style="color:#6a9955"># 詳細設置</span><span>
+</span><span></span><span class="token" style="color:#d4d4d4">}</span></code></div></pre>
+<h3 id="沒正確設置-provider-會怎樣">沒正確設置 provider 會怎樣?</h3>
+<p>如果使用者想要在不同帳戶上創建資源而未正確設置 provider，可能會發生類似下方的問題：</p>
+<pre><code node="[object Object]">│ Error: creating WAFv2 WebACL Association (arn:aws:wafv2:us-east-1:&lt;COMPANY_ACC_ID&gt;:regional/webacl/test_waf/...,arn:aws:elasticloadbalancing:us-east-1:&lt;CUSTOMER_ACC_ID&gt;:loadbalancer/app/cutomer-alb/...): operation error WAFV2: AssociateWebACL, https response error StatusCode: 400, RequestID: ..., api error AccessDeniedException: User: arn:aws:sts::&lt;CUSTOMER_ACC_ID&gt;:assumed-role/customer-role/aws-go-sdk-... is not authorized to perform: wafv2:AssociateWebACL on resource: arn:aws:wafv2:us-east-1:&lt;COMPANY_ACC_ID&gt;:regional/webacl/test_waf/... because noresource-based policy allows the wafv2:AssociateWebACL action
+│
+</code></pre>
+<p>這個問題發生的原因是系統認為 WAFv2 資源應該在公司帳戶中建立。因此，在關聯過程中權限不足。</p></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/how-capa-detects-eks-node-group-scaling/" data-discover="true"><img src="/images/AWS/capa-under-the-hood/capa-eks.png" alt="How Does CAPA Know When an EKS Node Group Scales?"/><div><h4>How Does CAPA Know When an EKS Node Group Scales?</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/capa-with-eks/" data-discover="true"><img src="/images/AWS/beyond-terraform/capi-concepts.svg" alt="Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API"/><div><h4>Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/5g-on-eks/" data-discover="true"><img src="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png" alt="Running 5G Core on Amazon EKS：Challenges and Architectural Design"/><div><h4>Running 5G Core on Amazon EKS：Challenges and Architectural Design</h4><span class="related-category">AWS</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

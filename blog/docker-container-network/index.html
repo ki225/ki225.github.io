@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/SJl08B3--xg.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/Sk24LeZZee.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/S1uVagZZlg.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/S1x4r3Z-ge.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/HkcHrhWWll.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/H1teCxZbel.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/SkxtfSn-bll.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/ByDxeMbZel.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/BJy1ul-Wxl.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/HyphXW--gg.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/S19CBhZZgx.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/B1B9njWbgx.png"/><link rel="preload" as="image" href="https://hackmd.io/_uploads/SyGBonbWgg.jpg"/><link rel="preload" as="image" href="/images/networking/virtualbox/img1.png"/><link rel="preload" as="image" href="/images/networking/img1.png"/><title>docker container network — Kiki Huang</title><meta name="description" content="什麼是 Docker Network？ Docker Network 是 Docker 平台用來連接和管理容器間網路通訊的機制，允許多個容器在同一主機或跨多主機間透過虛擬網路互相通訊。而更值得去討論的是 docker 所創立出來的 container networking Container net..."/><link rel="canonical" href="https://ki225.github.io/blog/docker-container-network/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="docker container network"/><meta property="og:description" content="什麼是 Docker Network？ Docker Network 是 Docker 平台用來連接和管理容器間網路通訊的機制，允許多個容器在同一主機或跨多主機間透過虛擬網路互相通訊。而更值得去討論的是 docker 所創立出來的 container networking Container net..."/><meta property="og:url" content="https://ki225.github.io/blog/docker-container-network/"/><meta property="og:image" content="https://hackmd.io/_uploads/SJl08B3--xg.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"docker container network","description":"什麼是 Docker Network？ Docker Network 是 Docker 平台用來連接和管理容器間網路通訊的機制，允許多個容器在同一主機或跨多主機間透過虛擬網路互相通訊。而更值得去討論的是 docker 所創立出來的 container networking Container net...","mainEntityOfPage":"https://ki225.github.io/blog/docker-container-network/","image":"https://hackmd.io/_uploads/SJl08B3--xg.png","datePublished":"2025-05-15","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>virtualize networking</span><span>•</span><span>May 15, 2025</span><span>•</span><span>3 min read</span></div></div></div><h1>docker container network</h1><div class="article-tags-header"></div></header><div class="article-body"><h2 id="docker-network-基礎概念">Docker Network 基礎概念</h2>
+<ul>
+<li>什麼是 Docker Network？
+<ul>
+<li>Docker Network 是 Docker 平台用來連接和管理容器間網路通訊的機制，允許多個容器在同一主機或跨多主機間透過虛擬網路互相通訊。而更值得去討論的是 docker 所創立出來的 container networking</li>
+</ul>
+</li>
+<li>Container networking
+<ul>
+<li>容器之間，或容器與非 Docker 工作負載之間連接與通訊的能力。</li>
+<li>容器預設是啟用網路功能的，且能夠發起外部連線。容器只會看到一個具備 IP 位址、閘道（gateway）、路由表、DNS 服務及其他網路細節的網路介面。
+<ul>
+<li>唯有當容器使用 none 網路驅動時，才不會有這些網路設定。</li>
+</ul>
+</li>
+<li>容器對其網路環境沒有「意識」或「識別能力」
+<ul>
+<li>容器內部的應用程式不會知道自己是連接在 Docker 建立的哪一種網路（如 bridge、host、overlay 等）。</li>
+<li>容器也不會分辨通訊對象是另一個 Docker 容器、其他虛擬機器，或是任何其他非 Docker 的主機或設備。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="docker-network-類型">Docker Network 類型</h2>
+<p>Docker 的網路子系統是可插拔（pluggable）的，透過不同的驅動程式（drivers）來實現，細節可以參考<a href="https://docs.docker.com/engine/network/drivers/" node="[object Object]" target="_blank" rel="noopener noreferrer">官方文件</a></p>
+<p><img src="https://hackmd.io/_uploads/SJl08B3--xg.png" alt="image" node="[object Object]"/></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>類型</th><th>用途說明</th><th>可跨主機</th><th>是否有隔離</th><th>特別適用場景</th></tr></thead><tbody><tr><td>Bridge</td><td>單機容器互通</td><td>否</td><td>是</td><td>預設網路、開發環境</td></tr><tr><td>Host</td><td>使用主機網路</td><td>否</td><td>否</td><td>高效能需求</td></tr><tr><td>None</td><td>完全隔離</td><td>否</td><td>是</td><td>安全性測試或全離線</td></tr><tr><td>Overlay</td><td>多主機容器互通，Swarm 支援</td><td>是</td><td>是</td><td>分散式應用、Swarm</td></tr><tr><td>Macvlan</td><td>模擬實體主機，分配 MAC</td><td>否</td><td>是</td><td>舊系統整合</td></tr><tr><td>IPvlan</td><td>更底層控制，支援 VLAN 與路由控制</td><td>否</td><td>是</td><td>資訊管理高需求場域</td></tr></tbody></table>
+<p><img src="https://hackmd.io/_uploads/Sk24LeZZee.png" alt="image" node="[object Object]"/></p>
+<h3 id="bridge-network預設橋接網路">Bridge Network（預設橋接網路）</h3>
+<ul>
+<li>
+<p>Docker engine 會建立必要的 Linux bridge、內部介面、iptables 規則以及主機路由，讓連接到同一橋接網路的容器可以互相通訊，同時與未連接該網路的容器隔離，例如從下圖可以看到不同 bridge 底下的容器不能直接溝通。</p>
+<ul>
+<li>Bridge Network 是建立在 Linux bridge 之上，而 Linux bridge 模擬一個 Layer 2 網路，主要負責同一主機內容器間的資料鏈路層封包轉發。</li>
+</ul>
+</li>
+<li>
+<p>橋接網路適用於運行於單一 Docker daemon 主機上的容器，若要實現跨不同 Docker daemon 的容器通訊或 Layer-3 路由，可以使用 overlay network。</p>
+<p><img src="https://hackmd.io/_uploads/S1uVagZZlg.png" alt="image" node="[object Object]"/>
+<img src="https://hackmd.io/_uploads/S1x4r3Z-ge.png" alt="image" node="[object Object]"/></p>
+</li>
+</ul>
+<h3 id="host-network主機網路">Host Network（主機網路）</h3>
+<ul>
+<li>移除容器與 Docker 主機之間的網路隔離，直接使用主機的網路。</li>
+</ul>
+<p><img src="https://hackmd.io/_uploads/HkcHrhWWll.png" alt="image" node="[object Object]"/></p>
+<h3 id="none-network無網路">None Network（無網路）</h3>
+<p>完全隔離容器，使其無法與主機或其他容器通訊。</p>
+<h3 id="overlay-network疊加網路">Overlay Network（疊加網路）</h3>
+<ul>
+<li>
+<p>Overlay 網路驅動程式會在多個 Docker daemon 主機之間建立一個分散式網路，用來連接多個 Docker daemon，使 Swarm 服務與容器能跨節點通訊。這種方式不需進行作業系統層級的路由設定。</p>
+</li>
+<li>
+<p>Overlay 網路多數是使用 VXLAN 技術封裝封包，使得封包能在主機間的底層網路傳輸。若啟用加密選項，則在 VXLAN 層級使用 IPsec 進行加密，保障資料安全。</p>
+<ul>
+<li>VXLAN 是一種「隧道技術」，把虛擬網路封包包裹起來，透過底層網路傳送，讓不同實體主機的虛擬機器或容器能像在同一個局域網內通訊。</li>
+</ul>
+<p><img src="https://hackmd.io/_uploads/H1teCxZbel.png" alt="image" node="[object Object]"/>
+<img src="https://hackmd.io/_uploads/SkxtfSn-bll.png" alt="image" node="[object Object]"/>
+<img src="https://hackmd.io/_uploads/ByDxeMbZel.png" alt="image" node="[object Object]"/></p>
+</li>
+</ul>
+<h3 id="ipvlan">ipvlan</h3>
+<p>IPvlan 網路讓使用者完全掌控 IPv4 與 IPv6 位址。VLAN 驅動基於此，讓管理者可完全控制第 2 層 VLAN 標記，甚至 IPvlan 第 3 層路由，適合需要底層網路整合的使用者</p>
+<h3 id="macvlan-networkmac-地址網路">Macvlan Network（MAC 地址網路）</h3>
+<p>允許為容器分配 MAC 位址，讓容器在網路上看起來像一個實體裝置。Docker 守護程序會依 MAC 位址將流量導向容器。使用 macvlan 驅動有時是處理需要直接連接實體網路（而非透過 Docker 主機網路堆疊路由）的舊有應用程式的最佳選擇。</p>
+<h3 id="docker-daemon">Docker daemon</h3>
+<p>使用者透過 docker cli 來對 docker daemon 操作，當 Docker Daemon 接收這些請求，執行對應的操作，並回傳結果給 CLI</p>
+<p><img src="https://hackmd.io/_uploads/BJy1ul-Wxl.png" alt="image" node="[object Object]"/></p>
+<h2 id="docker-network-的架構與組成">Docker Network 的架構與組成</h2>
+<h3 id="network-namespace-概念">Network Namespace 概念</h3>
+<p>Namespace 是 Linux Kernel 用於實現資源隔離的一項功能，它能讓不同的 process 看到不同的系統資源視圖，達到彼此互不干擾的效果。</p>
+<p>Docker 利用 Namespace 來隔離容器，使每個容器彷彿擁有自己獨立的系統環境。</p>
+<p><img src="https://hackmd.io/_uploads/HyphXW--gg.png" alt="image" node="[object Object]"/></p>
+<h3 id="container-network-interface-cni">Container Network Interface (CNI)</h3>
+<p>CNI 整合了許多網路插件，像是 bridge、ipvlan 等 CNI plugin，提供最簡單且單一的網路架構，更多可以參考<a href="https://www.hwchiu.com/docs/2018/cni-compare" node="[object Object]" target="_blank" rel="noopener noreferrer">這篇筆記</a></p>
+<p><img src="https://hackmd.io/_uploads/S19CBhZZgx.png" alt="image" node="[object Object]"/></p>
+<h3 id="docker-daemon-與-network-driver-互動">Docker Daemon 與 Network Driver 互動</h3>
+<p>Docker Daemon 是 Docker 系統的核心服務，負責管理容器的生命週期、映像檔、網路及儲存資源。Daemon 接收來自 Docker CNI 或 API 的指令，並執行相應操作。</p>
+<p>Network Driver 是 Docker 用來實現容器網路功能的模組。它負責建立、管理及控制容器之間以及容器與外部世界的網路連結。不同的 Driver 代表不同的網路技術與架構，例如 bridge、overlay、macvlan 等。</p>
+<p>Docker Daemon 與 Network Driver 的互動流程：</p>
+<ol>
+<li>用戶或系統發出網路相關指令
+例如使用 docker network create 建立網路，或在啟動容器時指定網路。</li>
+<li>Docker Daemon 接收指令並解析
+Daemon 判斷網路類型與配置需求，決定使用哪個 Network Driver。</li>
+<li>呼叫 Network Driver API
+Docker Daemon 通過 Network Driver 的介面呼叫對應驅動程式，要求建立網路資源（如虛擬橋接器、Overlay 網路）或將容器連接到指定網路。</li>
+<li>Network Driver 執行網路設定
+Driver 根據需求在作業系統層面執行相應操作，例如建立 Linux bridge、設定 IPAM（IP 位址管理）、配置路由與防火牆規則。</li>
+<li>Docker Daemon 監控並管理
+Daemon 負責保持網路狀態同步，處理網路事件（如容器新增、刪除），並在容器生命週期中維護網路連線。</li>
+</ol>
+<p><img src="https://hackmd.io/_uploads/B1B9njWbgx.png" alt="image" node="[object Object]"/></p>
+<ul>
+<li>Docker 使用 libnetwork 函式庫作為網路抽象層，統一管理不同 Network Driver 的操作。</li>
+<li>Network Driver 以插件（plugin）形式存在，也就是 CLI，Daemon 動態載入並與之通訊。</li>
+<li>Network Driver 需支援標準 API，確保 Docker Daemon 能呼叫其功能。</li>
+<li>Docker Daemon 透過管理 iptables 規則、Linux namespace、虛擬介面等，實現容器網路隔離與連通。</li>
+</ul>
+<h3 id="網路橋接-bridge-與虛擬交換機-vswitch">網路橋接 (Bridge) 與虛擬交換機 (vSwitch)</h3>
+<p>虛擬交換機通常指虛擬化平台（如 VMware vSphere、Hyper-V、Open vSwitch）中提供的軟體交換機，用於連結虛擬機器（VM）或容器的虛擬網路介面，並實現流量轉發與網路隔離</p>
+<h2 id="ip-地址與-dns-管理">IP 地址與 DNS 管理</h2>
+<h3 id="docker-網路的-ip-分配機制">Docker 網路的 IP 分配機制</h3>
+<p>Docker 網路中的每個容器會被分配一個私有 IP 位址，以便容器之間及容器與主機或外部網路的通訊。Docker 透過內建的 IP 地址管理（IP Address Management, IPAM） 機制自動分配和管理這些 IP 位址。</p>
+<p>而 <a href="https://docs.docker.com/reference/compose-file/networks/" node="[object Object]" target="_blank" rel="noopener noreferrer">docker 官方文件</a>也提供透過於網路設定 <code node="[object Object]">docker-compose.yaml</code> 增加<code node="[object Object]">ipam</code> 以自訂 IPAM 配置的物件。它可以包含多個可選屬性，用來精細控制容器的 IP 位址分配方式。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-yml" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token key" style="color:#ce9178">networks</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">mynet1</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>    </span><span class="token key" style="color:#ce9178">ipam</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>      </span><span class="token key" style="color:#ce9178">driver</span><span class="token" style="color:#d4d4d4">:</span><span> default
+</span><span>      </span><span class="token key" style="color:#ce9178">config</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>        </span><span class="token" style="color:#d4d4d4">-</span><span> </span><span class="token key" style="color:#ce9178">subnet</span><span class="token" style="color:#d4d4d4">:</span><span> 172.28.0.0/16
+</span><span>          </span><span class="token key" style="color:#ce9178">ip_range</span><span class="token" style="color:#d4d4d4">:</span><span> 172.28.5.0/24
+</span><span>          </span><span class="token key" style="color:#ce9178">gateway</span><span class="token" style="color:#d4d4d4">:</span><span> 172.28.5.254
+</span><span>          </span><span class="token key" style="color:#ce9178">aux_addresses</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>            </span><span class="token key" style="color:#ce9178">host1</span><span class="token" style="color:#d4d4d4">:</span><span> 172.28.1.5
+</span><span>            </span><span class="token key" style="color:#ce9178">host2</span><span class="token" style="color:#d4d4d4">:</span><span> 172.28.1.6
+</span><span>            </span><span class="token key" style="color:#ce9178">host3</span><span class="token" style="color:#d4d4d4">:</span><span> 172.28.1.7
+</span><span>      </span><span class="token key" style="color:#ce9178">options</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>        </span><span class="token key" style="color:#ce9178">foo</span><span class="token" style="color:#d4d4d4">:</span><span> bar
+</span><span>        </span><span class="token key" style="color:#ce9178">baz</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;0&quot;</span></code></div></pre>
+<h3 id="docker-內建-dns-解析">Docker 內建 DNS 解析</h3>
+<p>當容器使用預設橋接網路啟動時，Docker daemon 會將主機中 <code node="[object Object]">/etc/resolv.conf</code>、<code node="[object Object]">/etc/hosts</code> 及 <code node="[object Object]">/etc/hostname</code> 檔案中所有非本地回環位址（non-localhost）的設定複製到容器內，並讓容器直接繼承 <code node="[object Object]">/etc/resolv.conf</code> 設定；如果找不到非本地回環的設定，容器內的 <code node="[object Object]">/etc/resolv.conf</code> 將會被初始化為硬編碼的 DNS 伺服器 <code node="[object Object]">8.8.8.8</code>。如果主機的 DNS 設定改變（例如 DHCP 更新 DNS），已經運行中的容器內的 <code node="[object Object]">/etc/resolv.conf</code> 不會自動更新，除非容器重啟。</p>
+<p>自訂網路容器則使用 Docker 內建 DNS 伺服器，並轉發請求給主機 DNS。</p>
+<p><img src="https://hackmd.io/_uploads/SyGBonbWgg.jpg" alt="docker_container_dns_issue-3" node="[object Object]"/></p>
+<h2 id="reference">Reference</h2>
+<ul>
+<li><a href="https://ithelp.ithome.com.tw/articles/10236066?sc=rss.iron" node="[object Object]" target="_blank" rel="noopener noreferrer">https://ithelp.ithome.com.tw/articles/10236066?sc=rss.iron</a></li>
+<li><a href="https://blog.devgenius.io/docker-networking-all-types-explained-with-real-examples-ab1cf11f4cb2" node="[object Object]" target="_blank" rel="noopener noreferrer">https://blog.devgenius.io/docker-networking-all-types-explained-with-real-examples-ab1cf11f4cb2</a></li>
+<li><a href="https://www.oreilly.com/library/view/learn-docker/9781788997027/0ea54c42-5c46-4a30-b935-c65b5aa1f0ab.xhtml" node="[object Object]" target="_blank" rel="noopener noreferrer">https://www.oreilly.com/library/view/learn-docker/9781788997027/0ea54c42-5c46-4a30-b935-c65b5aa1f0ab.xhtml</a></li>
+<li><a href="https://collabnix.com/a-beginners-guide-to-docker-networking/" node="[object Object]" target="_blank" rel="noopener noreferrer">https://collabnix.com/a-beginners-guide-to-docker-networking/</a></li>
+<li><a href="https://www.educba.com/docker-networking/" node="[object Object]" target="_blank" rel="noopener noreferrer">https://www.educba.com/docker-networking/</a></li>
+</ul></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/virtual-box-error-1/" data-discover="true"><img src="/images/networking/virtualbox/img1.png" alt="VirtialBox 網路排查 VERR_INTNET_FLT_IF_NOT_FOUND"/><div><h4>VirtialBox 網路排查 VERR_INTNET_FLT_IF_NOT_FOUND</h4><span class="related-category">virtualize networking</span></div></a><a class="related-card" href="/blog/vm-network/" data-discover="true"><img src="/images/networking/img1.png" alt="Ubuntu 無法連接網路問題排除筆記"/><div><h4>Ubuntu 無法連接網路問題排除筆記</h4><span class="related-category">virtualize networking</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

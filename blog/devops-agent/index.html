@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/AWS/devops-agent/imgn.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img1.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img2.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img3.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img4.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img5.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img6.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img7.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img8.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img9.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img10.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img11.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img12.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img13.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img14.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img15.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img16.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img17.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img18.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img19.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img20.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img22.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img23.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img24.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img25.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img26.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img27.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img28.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img29.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img30.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img31.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img32.png"/><link rel="preload" as="image" href="/images/AWS/devops-agent/img33.png"/><link rel="preload" as="image" href="/images/AWS/capa-under-the-hood/capa-eks.png"/><link rel="preload" as="image" href="/images/AWS/beyond-terraform/capi-concepts.svg"/><link rel="preload" as="image" href="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png"/><title>開箱 DevOps Agent — Kiki Huang</title><meta name="description" content="因為實習的關係，主管剛好和我聊了一下 Azure 推出好一陣子的 SRE Agent，但因為我們公司主要是使用 AWS 建 infra 所以希望可以找到解決方案是支援 AWS 的，很幸運的在被指派這個任務後的第二個禮拜 AWS 就推出了 DevOps Agent，看到第一手熱騰騰的發表資訊當然就是超..."/><link rel="canonical" href="https://ki225.github.io/blog/devops-agent/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="開箱 DevOps Agent"/><meta property="og:description" content="因為實習的關係，主管剛好和我聊了一下 Azure 推出好一陣子的 SRE Agent，但因為我們公司主要是使用 AWS 建 infra 所以希望可以找到解決方案是支援 AWS 的，很幸運的在被指派這個任務後的第二個禮拜 AWS 就推出了 DevOps Agent，看到第一手熱騰騰的發表資訊當然就是超..."/><meta property="og:url" content="https://ki225.github.io/blog/devops-agent/"/><meta property="og:image" content="https://ki225.github.io/images/AWS/devops-agent/imgn.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"開箱 DevOps Agent","description":"因為實習的關係，主管剛好和我聊了一下 Azure 推出好一陣子的 SRE Agent，但因為我們公司主要是使用 AWS 建 infra 所以希望可以找到解決方案是支援 AWS 的，很幸運的在被指派這個任務後的第二個禮拜 AWS 就推出了 DevOps Agent，看到第一手熱騰騰的發表資訊當然就是超...","mainEntityOfPage":"https://ki225.github.io/blog/devops-agent/","image":"https://ki225.github.io/images/AWS/devops-agent/imgn.png","datePublished":"2025-12-10","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>AWS</span><span>•</span><span>Dec 10, 2025</span><span>•</span><span>4 min read</span></div></div></div><h1>開箱 DevOps Agent</h1><div class="article-tags-header"><span class="tag">AWS</span><span class="tag">DevOps</span></div></header><div class="article-body"><h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#%E5%89%8D%E8%A8%80" node="[object Object]">前言</a></li>
+<li><a href="#%E7%94%9A%E9%BA%BC%E6%98%AF-aws-devops-agent" node="[object Object]">甚麼是 AWS DevOps Agent</a></li>
+<li><a href="#%E9%96%8B%E5%A7%8B%E4%BD%BF%E7%94%A8" node="[object Object]">開始使用</a>
+<ul>
+<li><a href="#devops-agent-space" node="[object Object]">DevOps Agent Space</a></li>
+<li><a href="#%E5%BB%BA%E7%AB%8B%E6%AD%A5%E9%A9%9F" node="[object Object]">建立步驟</a></li>
+</ul>
+</li>
+<li><a href="#%E5%8A%9F%E8%83%BD%E4%BB%8B%E7%B4%B9" node="[object Object]">功能介紹</a>
+<ul>
+<li><a href="#runbook-%E8%A8%AD%E5%AE%9A" node="[object Object]">Runbook 設定</a></li>
+<li><a href="#topology" node="[object Object]">Topology</a></li>
+<li><a href="#web-app" node="[object Object]">Web App</a></li>
+<li><a href="#%E4%B8%B2%E6%8E%A5-observability-tools" node="[object Object]">串接 Observability Tools</a></li>
+<li><a href="#connecting-mcp-servers" node="[object Object]">Connecting MCP Servers</a></li>
+</ul>
+</li>
+<li><a href="#%E5%AF%A6%E9%A9%97" node="[object Object]">實驗</a>
+<ul>
+<li><a href="#%E5%AF%A6%E9%A9%97-1-%E5%BB%BA%E7%AB%8B%E4%B8%80%E5%80%8B-cpu-%E7%88%86%E7%82%B8%E7%9A%84%E6%A1%88%E4%BE%8B" node="[object Object]">實驗 1: 建立一個 CPU 爆炸的案例</a></li>
+<li><a href="#%E5%AF%A6%E9%A9%97-2-%E6%9F%A5%E6%89%BE%E6%B2%92%E6%9C%89%E8%A2%AB%E4%BD%BF%E7%94%A8%E7%9A%84%E8%B3%87%E6%BA%90" node="[object Object]">實驗 2: 查找沒有被使用的資源</a></li>
+<li><a href="#%E5%AF%A6%E9%A9%97-3-%E6%8E%A5%E7%BA%8C%E5%95%8F%E4%BB%96%E6%9C%89%E6%B2%92%E5%A6%82%E4%BD%95%E6%B8%9B%E5%B0%91%E6%88%90%E6%9C%AC" node="[object Object]">實驗 3: 接續問他有沒如何減少成本</a></li>
+</ul>
+</li>
+<li><a href="#%E9%96%8B%E7%AE%B1%E5%BF%83%E5%BE%97" node="[object Object]">開箱心得</a></li>
+</ul>
+<h2 id="前言">前言</h2>
+<p>因為實習的關係，主管剛好和我聊了一下 Azure 推出好一陣子的 SRE Agent，但因為我們公司主要是使用 AWS 建 infra 所以希望可以找到解決方案是支援 AWS 的，很幸運的在被指派這個任務後的第二個禮拜 AWS 就推出了 DevOps Agent，看到<a href="https://aws.amazon.com/tw/blogs/aws/aws-devops-agent-helps-you-accelerate-incident-response-and-improve-system-reliability-preview/" node="[object Object]" target="_blank" rel="noopener noreferrer">第一手熱騰騰的發表資訊</a>當然就是超級興奮地要來開箱阿XD 而且還是免費的 preview 階段當然不能錯過。這篇筆記就會針對現有的功能去操作，並且提出一些我的想法。</p>
+<p><img src="/images/AWS/devops-agent/imgn.png" alt="image" node="[object Object]"/></p>
+<h2 id="甚麼是-aws-devops-agent">甚麼是 AWS DevOps Agent</h2>
+<p>AWS DevOps Agent 本質上是一個 <strong>常駐、持續運作的 AI SRE Agent</strong>，它的工作流程可拆成三大部分：</p>
+<ul>
+<li>Always-on Autonomous Incident Response (自動偵測 → 自動分析 → 自動提案修復)
+<ul>
+<li>接到 Alert 時自動啟動 AWS DevOps Agent</li>
+<li>快速彙整所有相關 Operational Data，如 CloudWatch Logs</li>
+<li>AI 語意分析問題原因，並產生 Root Cause Hypothesis（根因假設）</li>
+<li>自動生成修復步驟（Runbook-Aware）</li>
+<li>允許使用者一鍵修復</li>
+</ul>
+</li>
+<li>Proactively Prevent Future Incidents (事件後分析 → 建議改進 → 預防下次出事)</li>
+<li>Get More From Your DevOps Tools (整合 Observability + Git + Runbooks + CI/CD)</li>
+</ul>
+<h2 id="開始使用">開始使用</h2>
+<p>在正式開始用前會看到 AWS 要求我們先建立一個 Agent Space，所以這邊先來和大家介紹什麼是 Agent Spcae。</p>
+<h3 id="devops-agent-space">DevOps Agent Space</h3>
+<p>DevOps Agent Space 可以想像成一個獨立的「AI SRE 工作區」，它決定了 Agent 能看到什麼、能做什麼、能連到哪些工具。</p>
+<p>在一個 Agent Space 裡，我們可以設定它能訪問哪些 AWS 帳號，這會決定它能看到哪些 CloudWatch、ECS、Lambda、RDS 等服務；另外也可以設定讓它能串接哪些觀測工具，像是 Datadog 或 New Relic，這決定了 Agent 能搜集哪些 log 和 metrics；再來我們也可以設定能連 GitHub 或 GitLab 上的指定 repo，這樣它才能做 Code Diff、找出破壞性的 Commit。</p>
+<p>AWS 官方建議在以下幾種情境使用多個 Agent Spaces 會比較好，比如說不同團隊要分開管理時，Web Front-end 組可以用 Space-Web，Backend API 組用 Space-API，Data Platform 組用 Space-Data，ML Infra 組用 Space-ML。或者當我們有環境分離需求時，也很適合用不同的 Space 把 Prod 環境跟 Dev/Staging 環境隔離開來，又或是分離微服務架構、資料隔離等等。</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/devopsagent/latest/userguide/userguide-what-are-devops-agent-spaces.html" node="[object Object]" target="_blank" rel="noopener noreferrer">官方 Source</a></li>
+</ul>
+<h3 id="建立步驟">建立步驟</h3>
+<p>建立 Agent Space 的過程蠻簡單的，這邊詳細帶大家看每一個步驟的設定</p>
+<ol>
+<li>
+<p>建立 <strong>Agent Space</strong></p>
+<p>首先要用 IAM Identity 管理誰能登入 Web App</p>
+<p><img src="/images/AWS/devops-agent/img1.png" alt="alt text" node="[object Object]"/></p>
+<p><img src="/images/AWS/devops-agent/img2.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>agent space 部署完成</p>
+<p>等大概一分鐘後 agent space 就會部署完成了</p>
+<p><img src="/images/AWS/devops-agent/img3.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ol>
+<h2 id="功能介紹">功能介紹</h2>
+<h3 id="runbook-設定">Runbook 設定</h3>
+<p>設定 runbooks 來引導 AWS DevOps Agent 在執行事故回應調查（incident response investigations）以及事故預防分析（incident prevention evaluations）時的行為。</p>
+<ol>
+<li>
+<p>點右上角設定</p>
+<p><img src="/images/AWS/devops-agent/img4.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>會看到 runbook 畫面</p>
+<p><img src="/images/AWS/devops-agent/img5.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ol>
+<h3 id="topology">Topology</h3>
+<p>DevOps Agent 的 topology 功能，簡單說就是 Agent 自動幫你拼出來的系統架構圖，不只是讓我們可以更清楚的了解目前帳號的資源狀況，DevOps Agent 也會在後續使用這個圖來分析問題、追蹤影響範圍、尋找 root cause。</p>
+<p><img src="/images/AWS/devops-agent/img6.png" alt="alt text" node="[object Object]"/></p>
+<p>實作上，它會先做 Resource discovery，由 Agent 掃描你的資源，接著進行 Relationship Detection，分析各資源之間的關聯。如果我們有允許串接 GitHub 或 GitLab，它就還能做 Code &amp; Deployment Mapping，把部署版本和程式碼差異顯示在拓樸上。</p>
+<p>更厲害的是它的 Observability Behavior Mapping。它會從 CloudWatch、Metric spikes 等地方推論哪些服務之間有 request/response 的依賴關係。舉例來說，如果 API A 的 latency spike 跟 DB B 的 CPU spike 高度相關，它就會推測 A 跟 B 之間有依賴關係。</p>
+<p>這邊就實際玩一次拓樸功能，但目前 topology 的建立過程需要等蠻久的，光是我使用的帳號只是個沒有什麼資源的訓練帳號，跑一次拓樸就要將近四十分鐘，如果換做是資源不斷增減且量很大的企業，我覺得這不會是一個很有吸引力的功能。</p>
+<p>跑完之後你可以看到 Topology sources 和 Topology graph。</p>
+<p><img src="/images/AWS/devops-agent/img7.png" alt="alt text" node="[object Object]"/>
+<img src="/images/AWS/devops-agent/img8.png" alt="alt text" node="[object Object]"/></p>
+<p>更多有關 DevOps Agent 的拓樸功能也可以看官方文件</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/devopsagent/latest/userguide/userguide-what-is-a-devops-agent-topology.html" node="[object Object]" target="_blank" rel="noopener noreferrer">What is a DevOps Agent topology? - AWS DevOps Agent</a></li>
+</ul>
+<h3 id="web-app">Web App</h3>
+<p>Web App 是 DevOps Agent 的主要操作介面，在建立完成 Agent Space 後會提供一個獨立的 link，透過這個 link 就能開啟一個有時間限制的 Session 進入介面。而這個 Web App 主要有以下幾個功能：</p>
+<ol>
+<li>
+<p>Start an investigation</p>
+<p><img src="/images/AWS/devops-agent/img9.png" alt="alt text" node="[object Object]"/></p>
+<ul>
+<li>
+<p>有幾個按鈕作為常見問答，點進去後會用 AI 生成範例詢問模板。</p>
+<ul>
+<li>
+<p>例如當我點了”high CPU usage”</p>
+<p><img src="/images/AWS/devops-agent/img10.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>可以選擇要查詢的  region、帳號、時間</p>
+<p><img src="/images/AWS/devops-agent/img11.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>首先會列出使用者問題以及 agent response，時間軸越往下是越新的回覆</p>
+<p><img src="/images/AWS/devops-agent/img12.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>接著他會開始爬所有資源，對每個資源進行 data fetching，以 ec2 為例子，可以看到 agent 查詢甚麼，按下展開 detail 後可以看到查詢結果</p>
+<p><img src="/images/AWS/devops-agent/img13.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>最後生成 root cause</p>
+<p><img src="/images/AWS/devops-agent/img14.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+<li>
+<p>如果有打過 investigation 就會留下紀錄，類似 GPT conversation</p>
+<p><img src="/images/AWS/devops-agent/img15.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+<li>
+<p>prevention</p>
+<p>Prevention 功能則是讓你主動進行預防性分析。按下 run now 之後，它就會開始分析並給出結果。</p>
+<p><img src="/images/AWS/devops-agent/img16.png" alt="alt text" node="[object Object]"/></p>
+<ul>
+<li>
+<p>按下 run now</p>
+<p><img src="/images/AWS/devops-agent/img17.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>給結果</p>
+<p>這邊因為還沒有任何資源有異常所以掃不到，等等我會做幾個實驗來測試真的發生狀況後 DevOps Agent 的反應</p>
+<p><img src="/images/AWS/devops-agent/img18.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="串接-observability-tools">串接 Observability Tools</h3>
+<p>AWS DevOps Agent 做 AI SRE 和自動化 Incident 調查往往會需要很多資料，包括 logs、Metrics、Traces、Alerts/Incidents、Resource health events 等等。但其實這些資料很多都不是只存在 AWS CloudWatch，所以 DevOps Agent 允許整合像是 Datadog、Dynatrace、New Relic、Splunk 這些工具，不過我這邊沒有現成資料儲存在第三方，所以就不實際操作了。</p>
+<p>更多可以看官方文件</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-capabilities-connecting-telemetry-sources-index.html" node="[object Object]" target="_blank" rel="noopener noreferrer">Connecting telemetry sources - AWS DevOps Agent</a></li>
+</ul>
+<p><img src="/images/AWS/devops-agent/img19.png" alt="alt text" node="[object Object]"/></p>
+<h3 id="connecting-mcp-servers">Connecting MCP Servers</h3>
+<p>DevOps Agent 也支援我們在帳號層級註冊 MCP 伺服器，這樣這個帳號內所有 Agent Spaces 都能自由選擇要使用 MCP 伺服器中的哪些工具。</p>
+<p>設定的方式是選取某個 Agent Space，進入 Capabilities，在 MCP Servers 區域點選 Add，然後選擇要加入此 Space 的 MCP server。你可以選擇工具模式，either 允許所有工具，或是只選擇特定工具。</p>
+<p>更多可以看官方文件</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-capabilities-connecting-mcp-servers.html" node="[object Object]" target="_blank" rel="noopener noreferrer">Connecting MCP Servers - AWS DevOps Agent</a></li>
+</ul>
+<h2 id="實驗">實驗</h2>
+<p>前面講了那麼多功能，究竟實不實用還是要看它爬出來的過程和結果能不能讓使用的人一眼就排查出解決問題的方式，甚至是直接幫我們正確處理。所以這邊簡單做了實驗讓大家看一下它的效果。</p>
+<h3 id="實驗-1-建立一個-cpu-爆炸的案例">實驗 1: 建立一個 CPU 爆炸的案例</h3>
+<ol>
+<li>
+<p>這邊我先在 EC2 上安裝並執行了 stress 指令，讓 CPU 使用率飆高。接著就來看看 DevOps Agent 能不能幫我們排查出錯誤和原因。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#dcdcaa">sudo</span><span> yum </span><span class="token" style="color:#dcdcaa">install</span><span> </span><span class="token" style="color:#9cdcfe">-y</span><span> stress </span><span class="token" style="color:#d4d4d4">||</span><span> </span><span class="token" style="color:#dcdcaa">sudo</span><span> </span><span class="token" style="color:#dcdcaa">apt-get</span><span> </span><span class="token" style="color:#dcdcaa">install</span><span> </span><span class="token" style="color:#9cdcfe">-y</span><span> stress
+</span><span>stress </span><span class="token" style="color:#9cdcfe">--cpu</span><span> </span><span class="token" style="color:#b5cea8">2</span><span> </span><span class="token" style="color:#9cdcfe">--timeout</span><span> </span><span class="token" style="color:#b5cea8">300</span></code></div></pre>
+<p><img src="/images/AWS/devops-agent/img20.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>使用 DevOps Agent 開啟 <code node="[object Object]">Start an investigation</code>，他很快發現錯誤了</p>
+<p><a href="images/AWS/devops-agent/img21.png" node="[object Object]" target="_blank" rel="noopener noreferrer">alt text</a></p>
+</li>
+<li>
+<p>針對 ec2 找原因</p>
+<p><img src="/images/AWS/devops-agent/img22.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>自行建立 SSM 進去 ec2 看</p>
+<p><img src="/images/AWS/devops-agent/img23.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>排查出錯誤是因為我執行指令把 CPU 搞爆</p>
+<p><img src="/images/AWS/devops-agent/img24.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>推斷出 root cause，不過它不知道我執行哪條指令造成這個錯誤</p>
+<p><img src="/images/AWS/devops-agent/img25.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ol>
+<h3 id="實驗-2-查找沒有被使用的資源">實驗 2: 查找沒有被使用的資源</h3>
+<ol>
+<li>
+<p>輸入問題</p>
+<p><img src="/images/AWS/devops-agent/img26.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>講得不夠清楚他就不回答了，例如我要她查詢 unused resource，他會要求我講明確，例如 idle ec2</p>
+<p><img src="/images/AWS/devops-agent/img27.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>根據他在左邊的內容，我在右邊的聊天室回答他我想要 all of the above，聊天室會自己抓前後文&amp;吃左邊 investigate 的資料</p>
+<p><img src="/images/AWS/devops-agent/img28.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>我重新在聊天室跟他說我要調查所有資料後，他確實重新幫我跑了 investigation</p>
+<ul>
+<li>可以看到彩色那條寫 in progress</li>
+</ul>
+<p><img src="/images/AWS/devops-agent/img29.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>不過他還是有限制搜尋範圍啦，要查其他的要自己想</p>
+<p><img src="/images/AWS/devops-agent/img30.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>root cause 有點醜，但列出資源的部分挺清楚</p>
+<p><img src="/images/AWS/devops-agent/img31.png" alt="alt text" node="[object Object]"/>
+<img src="/images/AWS/devops-agent/img32.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ol>
+<h3 id="實驗-3-接續問他有沒如何減少成本">實驗 3: 接續問他有沒如何減少成本</h3>
+<ol>
+<li>
+<p>接續實驗 2，問其他問題也不會誤觸 investigation，會正常回我怎麼減少成本</p>
+<p><img src="/images/AWS/devops-agent/img33.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ol>
+<h2 id="開箱心得">開箱心得</h2>
+<p>整體來說是個很棒的體驗，無論是 DevOps Agent 非常清楚直觀的操作介面，還是它在分析 root cause 過程時的透明化資訊，又或是聊天介面和排查資訊以及原生資源的整合都給了我很好的體驗。</p>
+<p>首先讓我印象最深刻的是 DevOps Agent 清楚且直觀的操作介面。在進行 root cause analysis 時，它並不是只丟給我一個結論，而是把整個分析過程透明地呈現出來，包含它檢查了哪些資源、觀察到哪些異常訊號、以及推論背後的邏輯。這種設計對於 DevOps 或 SRE 角色來說非常重要，因為它讓 AI 的判斷是「可被理解、可被追溯」的，而不是一個黑盒子，實現了可解釋性。再來就是 chat 與 investigate 之間的整合也相當流暢。DevOps Agent 能夠正確理解使用者在對話中輸入的自然語言，是單純的詢問，還是希望它進一步展開調查行為，這讓整體互動非常自然，不需要刻意切換心智模式或操作流程。</p>
+<p>不過也有一些不足的地方，像是以維運人員的角度來說就希望它能更好的整合 runbook 方面的功能，雖然目前 DevOps Agent 有支援設定 runbooks 來引導它在執行事故回應調查和事故預防分析時的行為，但可惜目前階段還不能辦到以 AWS 官方的最佳實踐角度去生成 runbook；另外它也不會自動產生成本報告或清除資源，只會掃描跟應用相關的資源，而且拓樸生出來的結果也沒有把每個資源的完整關聯列出來。</p>
+<p>另外它也沒有定時「自動摘要」這種功能，必須自己手動去進行 investigate 操作，而且調查的方向也要自己預先設定好，不能請 DevOps Agent 憑空去探索所有資源是否有發生錯誤的情形，這是我覺得和 Azure SRE Agent 相比起來略為不足的地方。最後就是 investigate 的總結呈現沒那麼美觀，只適合開發人員看，對於 PM 等角色而言很難清楚看出結論，不過這部分應該可以請右邊的 chat 用白話文來解釋一遍。</p></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/how-capa-detects-eks-node-group-scaling/" data-discover="true"><img src="/images/AWS/capa-under-the-hood/capa-eks.png" alt="How Does CAPA Know When an EKS Node Group Scales?"/><div><h4>How Does CAPA Know When an EKS Node Group Scales?</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/capa-with-eks/" data-discover="true"><img src="/images/AWS/beyond-terraform/capi-concepts.svg" alt="Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API"/><div><h4>Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/5g-on-eks/" data-discover="true"><img src="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png" alt="Running 5G Core on Amazon EKS：Challenges and Architectural Design"/><div><h4>Running 5G Core on Amazon EKS：Challenges and Architectural Design</h4><span class="related-category">AWS</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

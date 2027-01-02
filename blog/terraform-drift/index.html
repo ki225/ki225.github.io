@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/devops/img1.png"/><link rel="preload" as="image" href="/images/tf/image-1.png"/><title>Terraform Drift 的治理實戰：結合 GitLab Pipeline 的偵測與修復流程 — Kiki Huang</title><meta name="description" content="在基礎建設自動化的世界裡，Terraform 扮演著「基礎設施即程式碼（IaC）」的角色，而 GitLab 則像是它的管家，幫忙保存狀態、管理版本，甚至透過 pipeline 自動執行。這兩者的結合，讓團隊能夠在混亂的雲端環境裡維持秩序。 但現實世界總不乏例外。當基礎設施的「真實狀態」和 Terra..."/><link rel="canonical" href="https://ki225.github.io/blog/terraform-drift/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="Terraform Drift 的治理實戰：結合 GitLab Pipeline 的偵測與修復流程"/><meta property="og:description" content="在基礎建設自動化的世界裡，Terraform 扮演著「基礎設施即程式碼（IaC）」的角色，而 GitLab 則像是它的管家，幫忙保存狀態、管理版本，甚至透過 pipeline 自動執行。這兩者的結合，讓團隊能夠在混亂的雲端環境裡維持秩序。 但現實世界總不乏例外。當基礎設施的「真實狀態」和 Terra..."/><meta property="og:url" content="https://ki225.github.io/blog/terraform-drift/"/><meta property="og:image" content="https://ki225.github.io/images/devops/img1.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Terraform Drift 的治理實戰：結合 GitLab Pipeline 的偵測與修復流程","description":"在基礎建設自動化的世界裡，Terraform 扮演著「基礎設施即程式碼（IaC）」的角色，而 GitLab 則像是它的管家，幫忙保存狀態、管理版本，甚至透過 pipeline 自動執行。這兩者的結合，讓團隊能夠在混亂的雲端環境裡維持秩序。 但現實世界總不乏例外。當基礎設施的「真實狀態」和 Terra...","mainEntityOfPage":"https://ki225.github.io/blog/terraform-drift/","image":"https://ki225.github.io/images/devops/img1.png","datePublished":"2025-09-19","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>devops</span><span>•</span><span>Sep 19, 2025</span><span>•</span><span>4 min read</span></div></div></div><h1>Terraform Drift 的治理實戰：結合 GitLab Pipeline 的偵測與修復流程</h1><div class="article-tags-header"><span class="tag">Terraform</span><span class="tag">AWS</span></div></header><div class="article-body"><p>在基礎建設自動化的世界裡，<strong>Terraform</strong> 扮演著「基礎設施即程式碼（IaC）」的角色，而 <strong>GitLab</strong> 則像是它的管家，幫忙保存狀態、管理版本，甚至透過 pipeline 自動執行。這兩者的結合，讓團隊能夠在混亂的雲端環境裡維持秩序。</p>
+<p>但現實世界總不乏例外。當基礎設施的「真實狀態」和 Terraform 腦袋裡的 <code node="[object Object]">.tfstate</code> 不一致時，就會產生所謂的 <strong>Terraform Drift</strong>。這種情況有點像是你明明把房間收好，但有人半夜偷偷把原本在桌上的書拿去放在書架上，害你早上醒來找不到書(因為你還以為書還在桌子上)。</p>
+<p>會撰寫這篇筆記，是因為在實務環境中，常常會遇到必須「直接進 AWS Console 緊急調整資源」的情境，這類操作雖然解決了當下問題，卻也容易造成 Terraform 與 GitLab Pipeline 中的 IaC 描述產生落差（Drift）。因此，這篇文章除了說明 Terraform Drift 的概念，也記錄了我在實務中設計的一套 Drift 偵測與修復機制。</p>
+<p><img src="/images/devops/img1.png" alt="alt text" node="[object Object]"/></p>
+<hr/>
+<h2 id="什麼是-terraform-drift">什麼是 Terraform Drift?</h2>
+<p>Terraform 的狀態檔（<code node="[object Object]">terraform.tfstate</code>）可以想像成一張<strong>地圖</strong>，記錄了：</p>
+<ul>
+<li>有哪些資源</li>
+<li>每個資源的屬性值</li>
+<li>Terraform 認為「現在世界長怎樣」</li>
+</ul>
+<p><strong>Drift</strong> 就是代表這張地圖和真實世界對不上時出現的落差。</p>
+<p>常見原因包括：</p>
+<ul>
+<li><strong>手動修改</strong>：有人直接在 AWS Console 點了幾下，結果 Terraform 並不知道。</li>
+<li><strong>外部系統干預</strong>：像監控服務或 CI/CD 流程自動幫你改了一些配置。</li>
+<li><strong>雲端預設行為</strong>：例如安全群組自動增加規則、自動擴展調整參數。</li>
+</ul>
+<p>結果就是：Terraform 以為的狀態和實際狀態對不上。</p>
+<hr/>
+<h2 id="為什麼-drift-是一個組織級問題">為什麼 Drift 是一個「組織級問題」？</h2>
+<p>Drift 的可怕之處不在於「資源被改了」，而在於：</p>
+<ul>
+<li>Terraform <strong>不知道自己不知道</strong></li>
+<li>下一次 <code node="[object Object]">terraform apply</code>，你可能會：
+<ul>
+<li>不小心覆蓋掉重要的手動修正</li>
+<li>或在不知情的情況下大規模重建資源</li>
+</ul>
+</li>
+</ul>
+<p>如果沒有一套制度，IaC 最後會退化成「只在第一次有用」。</p>
+<hr/>
+<h2 id="處理-terraform-drift-的基本策略">處理 Terraform Drift 的基本策略</h2>
+<p>處理 Drift 本質上只有三條路：</p>
+<ol>
+<li><strong>忽略它（不推薦）</strong></li>
+<li><strong>以 Terraform 為準，強制 apply 回去</strong></li>
+<li><strong>承認遠端狀態是事實，回寫進 IaC</strong></li>
+</ol>
+<hr/>
+<h2 id="實戰設計用-gitlab-pipeline-管理-drift">實戰設計：用 GitLab Pipeline 管理 Drift</h2>
+<p>在設計這套 Drift 處理機制時，我希望滿足以下幾個原則：</p>
+<ul>
+<li>Drift 必須被「看見」，而不是被掩蓋</li>
+<li>真實世界的變動可以被吸收，但不能偷偷發生</li>
+<li>IaC 仍然是唯一可以被信任的來源</li>
+<li>所有修復都必須可回溯、可審查</li>
+</ul>
+<p>因此在這個解決解決方案中，不僅要「發現」Drift，更要能「自動化」去處理它。以下是我在 GitLab CI/CD 中的實作架構。</p>
+<h3 id="為何使用-gitlab">為何使用 Gitlab</h3>
+<p>除了方便集中管理腳本與設定檔外，更重要的是 GitLab 本身就提供了完整的 Terraform Backend、State Lock 與 CI/CD 整合能力，使得 IaC 的治理可以在單一平台完成，而不需要額外引入第三方工具。</p>
+<ul>
+<li><strong>Terraform Backend</strong>
+GitLab 可以作為 Terraform 的 backend，安全地存放和版本控制 <code node="[object Object]">.tfstate</code> 檔。透過 API，存取會自動加密，避免狀態檔洩漏或版本衝突。</li>
+<li><strong>Pipeline 整合</strong>
+GitLab CI/CD pipeline 可以直接執行 <code node="[object Object]">terraform plan</code>、<code node="[object Object]">apply</code> 等命令，實現「程式碼提交 → Pipeline 驗證 → 自動佈署」。</li>
+<li><strong>Module 儲存</strong>
+GitLab Repo 也能充當 Terraform module registry。公司內部常用的模組可以統一放在 GitLab，跨專案引用。</li>
+</ul>
+<p>例如，我可以在其他專案引用某個專案定義的 terraform module <code node="[object Object]">ses-product</code>：</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-hcl" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#569CD6">module</span><span class="token type" style="color:#9cdcfe"> &quot;xm-stg-ses&quot; </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">source</span><span>  </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;&lt;gitlab-host-domain&gt;/&lt;ses-product-module-path&gt;&quot;</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">version</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;0.0.0&quot;</span><span>
+</span>
+<span>  </span><span class="token" style="color:#9cdcfe">product_name</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;xm&quot;</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">domain_name</span><span>  </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;xm-stg.svy.do&quot;</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">project_name</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;surveycake-xm-stg&quot;</span><span>
+</span>
+<span>  </span><span class="token" style="color:#9cdcfe">aws_region</span><span>  </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;us-west-2&quot;</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">mail_sender</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;xm_stg@25demo.com&quot;</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">tags</span><span>        </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span class="token" style="color:#9cdcfe">&quot;usage&quot;</span><span>:</span><span class="token" style="color:#ce9178">&quot;xm staging&quot;</span><span class="token" style="color:#d4d4d4">}</span><span>
+</span>  ...
+<span></span><span class="token" style="color:#d4d4d4">}</span></code></div></pre>
+<p>這樣每個專案只要透過 <code node="[object Object]">module</code> 呼叫，就能快速套用標準化的基礎設施組件。</p>
+<h3 id="前置說明iac-的動態注入與隔離">前置說明：IaC 的動態注入與隔離</h3>
+<p>在這個架構中，專案 A 本身不重複撰寫資源邏輯，而是透過 module 塊指向 專案 B 的 GitLab 位址。當 Pipeline 啟動時：</p>
+<ul>
+<li>環境隔離：透過變數 _ENTERPRISE 決定讀取哪一份 <code node="[object Object]">.tfvars.json</code> 並指向獨立的 <code node="[object Object]">_STATE_NAME</code>（例如 <code node="[object Object]">enterprise-xxx-tf_state</code>）。</li>
+<li>動態配置：Terraform 讀取 <code node="[object Object]">terraform.tfvars.json</code> 裡的客製化參數（如 product_name, domain_name），將其傳遞給專案 B 的通用模組。</li>
+<li>唯一來源：對於單一企業環境而言，對應的 <code node="[object Object]">terraform.tfvars.json</code> 即成為該環境的 Single Source of Truth(SSOT)。</li>
+</ul>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<h3 id="1-drift-偵測機制-drift-detection">1. Drift 偵測機制 (Drift Detection)</h3>
+<p>首先，在 gitlab 專案的 pipeline 裡定義了一個 <code node="[object Object]">check-drift</code> job，利用 Terraform 的 <code node="[object Object]">exitcode</code> 將「是否發生 Drift」轉換成可被 Pipeline 理解的狀態，再把差異結構化成 JSON，交由後續自動化流程處理。</p>
+<ul>
+<li><strong>關鍵邏輯</strong>：使用 <code node="[object Object]">terraform plan -detailed-exitcode</code>。
+<ul>
+<li><code node="[object Object]">0</code>: 無變動。</li>
+<li><code node="[object Object]">1</code>: 執行失敗（Error）。</li>
+<li><code node="[object Object]">2</code>: 有 Drift（真實環境與程式碼不符）。</li>
+</ul>
+</li>
+<li><strong>產出物</strong>：將 Plan 結果轉換為 JSON 並提取關鍵資訊（地址、類型、動作、變更前/後的值）。</li>
+</ul>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-yaml" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token key" style="color:#ce9178">check-drift</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">stage</span><span class="token" style="color:#d4d4d4">:</span><span> drift</span><span class="token" style="color:#d4d4d4">-</span><span>detection
+</span><span>  </span><span class="token key" style="color:#ce9178">script</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>    </span><span class="token" style="color:#d4d4d4">-</span><span> terraform plan </span><span class="token" style="color:#d4d4d4">-</span><span>detailed</span><span class="token" style="color:#d4d4d4">-</span><span>exitcode </span><span class="token" style="color:#d4d4d4">-</span><span>out=&quot;drift_check&quot; </span><span class="token" style="color:#d4d4d4">-</span><span>var</span><span class="token" style="color:#d4d4d4">-</span><span>file=terraform.tfvars.json
+</span><span>    </span><span class="token" style="color:#d4d4d4">-</span><span> status=$</span><span class="token" style="color:#d4d4d4">?</span><span>
+</span><span>    </span><span class="token" style="color:#d4d4d4">-</span><span> terraform show </span><span class="token" style="color:#d4d4d4">-</span><span>json drift_check </span><span class="token" style="color:#d4d4d4">&gt;</span><span> drift_full.json
+</span><span>    </span><span class="token" style="color:#6a9955"># 透過 jq 提取關鍵變更內容</span><span>
+</span><span>    </span><span class="token" style="color:#d4d4d4">-</span><span> jq &#x27;</span><span class="token" style="color:#d4d4d4">{</span><span> </span><span class="token key" style="color:#ce9178">drift</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#d4d4d4">[</span><span> .resource_changes</span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#d4d4d4">]</span><span> </span><span class="token" style="color:#d4d4d4">|</span><span> select(.change.actions </span><span class="token" style="color:#569cd6">!=</span><span> </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#ce9178">&quot;no-op&quot;</span><span class="token" style="color:#d4d4d4">]</span><span>) </span><span class="token" style="color:#d4d4d4">|</span><span> </span><span class="token" style="color:#d4d4d4">...</span><span> </span><span class="token" style="color:#d4d4d4">]</span><span> </span><span class="token" style="color:#d4d4d4">}</span><span>&#x27; drift_full.json </span><span class="token" style="color:#d4d4d4">&gt;</span><span> drift.json</span></code></div></pre>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<h3 id="2-自動化回寫與修復流程-drift-fix">2. 自動化回寫與修復流程 (Drift Fix)</h3>
+<p>當偵測到 Drift 時，我們透過自定義腳本 <code node="[object Object]">apply-drift-to-tfvars.sh</code> 將雲端的「真實狀態」回寫到專案的 <code node="[object Object]">terraform.tfvars.json</code> 中。<code node="[object Object]">apply-drift-to-tfvars.sh</code> 會根據預定義的 <code node="[object Object]">driftmap.all.json</code>（對照表），將 Terraform 偵測到的 <code node="[object Object]">before</code> 狀態（即目前雲端的真實值）對應回原始的變數檔案中。</p>
+<ol>
+<li><strong>Key 衍生</strong>：透過 <code node="[object Object]">derive_key</code> 函數，從資源的 Address（例如 <code node="[object Object]">module.s3[&quot;my-bucket&quot;]</code>）解析出變數檔案中對應的 Key。</li>
+<li><strong>欄位映射</strong>：根據 <code node="[object Object]">field_map</code>，將雲端屬性（如 <code node="[object Object]">acl</code>）對應到 <code node="[object Object]">tfvars</code> 中的欄位。</li>
+<li><strong>精準寫入</strong>：使用 <code node="[object Object]">jq</code> 的 <code node="[object Object]">argjson</code> 功能，在不破壞 JSON 結構的前提下更新特定欄位。</li>
+</ol>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<hr/>
+<h3 id="3-gitlab-git-ops-整合工作流">3. GitLab Git-Ops 整合工作流</h3>
+<p>為了維持「程式碼是唯一真實來源」，我們不直接修改 <code node="[object Object]">main</code> 分支，而是透過 pipeline 自動開啟 <strong>Merge Request (MR)</strong>。</p>
+<ol>
+<li><strong>自動分支與提交</strong>：當 <code node="[object Object]">apply-drift</code> 被觸發且 <code node="[object Object]">tfvars</code> 有變動時，Pipeline 會自動建立新分支 <code node="[object Object]">drift-apply-XXXX</code>。</li>
+<li><strong>開啟 MR</strong>：透過 GitLab API 自動建立 Merge Request，並加上描述引導開發者審查。</li>
+<li><strong>合併後自動套用</strong>：
+<ul>
+<li>當管理員審查並 Merge 該 MR 後，觸發 <code node="[object Object]">main</code> 分支的 Pipeline。</li>
+<li>執行 <code node="[object Object]">terraform apply</code>，完成最後的同步。</li>
+</ul>
+</li>
+</ol>
+<p>在這個流程中，Merge Request 並不是形式上的檢查點，而是整個 Drift 治理中<strong>唯一且必要的人類介入點</strong>，用來確認「我們是否要承認這次現實世界的變動」。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-yaml" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token key" style="color:#ce9178">apply-drift-to-tfvars-and-create-mr</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">stage</span><span class="token" style="color:#d4d4d4">:</span><span> drift</span><span class="token" style="color:#d4d4d4">-</span><span>fix
+</span><span>  </span><span class="token key" style="color:#ce9178">script</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>    </span><span class="token" style="color:#d4d4d4">-</span><span> ./scripts/apply</span><span class="token" style="color:#d4d4d4">-</span><span>drift</span><span class="token" style="color:#d4d4d4">-</span><span>to</span><span class="token" style="color:#d4d4d4">-</span><span>tfvars.sh terraform.tfvars.json drift.json driftmap.all.json
+</span><span>    </span><span class="token" style="color:#d4d4d4">-</span><span> git checkout </span><span class="token" style="color:#d4d4d4">-</span><span>b &quot;$DRIFT_BRANCH&quot;
+</span><span>    </span><span class="token" style="color:#d4d4d4">-</span><span> </span><span class="token key" style="color:#ce9178">git commit -m &quot;chore</span><span class="token" style="color:#d4d4d4">:</span><span> update terraform.tfvars.json from drift apply&quot;
+</span><span>    </span><span class="token" style="color:#d4d4d4">-</span><span> </span><span class="token key" style="color:#ce9178">curl --request POST --header &quot;PRIVATE-TOKEN</span><span class="token" style="color:#d4d4d4">:</span><span> $</span><span class="token" style="color:#d4d4d4">{</span><span>_ACCESS_TOKEN</span><span class="token" style="color:#d4d4d4">}</span><span>&quot; &quot;$</span><span class="token" style="color:#d4d4d4">{</span><span>CI_API_V4_URL</span><span class="token" style="color:#d4d4d4">}</span><span>/projects/$</span><span class="token" style="color:#d4d4d4">{</span><span>CI_PROJECT_ID</span><span class="token" style="color:#d4d4d4">}</span><span>/merge_requests&quot; </span><span class="token" style="color:#d4d4d4">...</span><span>
+</span></code></div></pre>
+<h2 id="總結閉環的-drift-處理流程">總結：閉環的 Drift 處理流程</h2>
+<p>透過這套實作，我們建立了一個<strong>閉環系統</strong>：</p>
+<ol>
+<li><strong>Scheduled Check</strong>：定期巡檢。</li>
+<li><strong>Auto Update</strong>：自動計算差異並修改設定檔。</li>
+<li><strong>Human Audit</strong>：透過 MR 進行人工審查，確保雲端的變動是預期內的。</li>
+<li><strong>Auto Apply</strong>：合併後自動對齊，消除落差。</li>
+</ol>
+<p>這不僅減少了人工維護 <code node="[object Object]">tfvars</code> 的負擔，更確保了在多人協作環境下，雲端資源永遠不會脫離 IaC 的管控。</p>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<h2 id="結語治理-drift而不是消滅-drift">結語：治理 Drift，而不是消滅 Drift</h2>
+<p>Terraform Drift 本身並不是錯誤，而是一種「現實世界介入 IaC 系統」的必然結果，真正的風險，來自於 Drift 發生卻無人察覺，或在下一次 <code node="[object Object]">terraform apply</code> 時被不小心覆蓋。</p>
+<p>這套架構的核心目標，並不是消滅所有手動操作，而是讓每一次偏離都能被偵測、記錄、審查，且最終被吸收回 IaC。透過 GitLab Pipeline、結構化的 Drift 資料、以及以 <code node="[object Object]">terraform.tfvars.json</code> 為核心的回寫機制，我們讓 Terraform 不再只是「部署工具」，而成為一個能與真實世界共存的治理系統。</p></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/terraform/" data-discover="true"><img src="/images/tf/image-1.png" alt="Terraform：加速 DevOps 之旅，實現 IaC 自動化管理"/><div><h4>Terraform：加速 DevOps 之旅，實現 IaC 自動化管理</h4><span class="related-category">devops</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

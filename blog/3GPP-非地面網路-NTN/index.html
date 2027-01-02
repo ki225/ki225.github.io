@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/3gpp/img1.png"/><link rel="preload" as="image" href="/images/3gpp/img2.png"/><link rel="preload" as="image" href="/images/3gpp/img3.png"/><link rel="preload" as="image" href="/images/3gpp/img5.png"/><link rel="preload" as="image" href="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=400"/><link rel="preload" as="image" href="/images/3gpp/img18.png"/><link rel="preload" as="image" href="/images/3gpp/img4.png"/><title>3GPP - 非地面網路 NTN — Kiki Huang</title><meta name="description" content="這篇筆記是講解 3GPP 文件的第四章 &quot;Non-Terrestrial Networks overview and scenarios&quot;，非地面網路（NTN） 指的是利用天基或空基平台（如衛星、無人機、高空平台等）提供行動或寬頻通信服務的網路架構，藉由 NTN 與地面行動網路（Terrestria..."/><link rel="canonical" href="https://ki225.github.io/blog/3GPP-%E9%9D%9E%E5%9C%B0%E9%9D%A2%E7%B6%B2%E8%B7%AF-NTN/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="3GPP - 非地面網路 NTN"/><meta property="og:description" content="這篇筆記是講解 3GPP 文件的第四章 &quot;Non-Terrestrial Networks overview and scenarios&quot;，非地面網路（NTN） 指的是利用天基或空基平台（如衛星、無人機、高空平台等）提供行動或寬頻通信服務的網路架構，藉由 NTN 與地面行動網路（Terrestria..."/><meta property="og:url" content="https://ki225.github.io/blog/3GPP-%E9%9D%9E%E5%9C%B0%E9%9D%A2%E7%B6%B2%E8%B7%AF-NTN/"/><meta property="og:image" content="https://ki225.github.io/images/3gpp/img1.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"3GPP - 非地面網路 NTN","description":"這篇筆記是講解 3GPP 文件的第四章 \"Non-Terrestrial Networks overview and scenarios\"，非地面網路（NTN） 指的是利用天基或空基平台（如衛星、無人機、高空平台等）提供行動或寬頻通信服務的網路架構，藉由 NTN 與地面行動網路（Terrestria...","mainEntityOfPage":"https://ki225.github.io/blog/3GPP-%E9%9D%9E%E5%9C%B0%E9%9D%A2%E7%B6%B2%E8%B7%AF-NTN/","image":"https://ki225.github.io/images/3gpp/img1.png","datePublished":"2025-11-15","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>3GPP</span><span>•</span><span>Nov 15, 2025</span><span>•</span><span>5 min read</span></div></div></div><h1>3GPP - 非地面網路 NTN</h1><div class="article-tags-header"><span class="tag">3gpp</span><span class="tag">ntn</span></div></header><div class="article-body"><p>這篇筆記是講解 3GPP 文件的第四章 &quot;Non-Terrestrial Networks overview and scenarios&quot;，非地面網路（NTN） 指的是利用天基或空基平台（如衛星、無人機、高空平台等）提供行動或寬頻通信服務的網路架構，藉由 NTN 與地面行動網路（Terrestrial Networks, TN）共同構成 5G 與未來 6G 的整體通信生態系，以擴大行動網路涵蓋範圍，讓網路能夠在任何位置、任何時間提供連接能力。</p>
+<h2 id="非地面網路non-terrestrial-networks-ntn">非地面網路（Non-Terrestrial Networks, NTN）</h2>
+<p>非地面網路（NTN）是 5G 與未來 6G 架構中的重要組成，主要透過部署於空中或太空的通訊平台（如衛星、UAS 無人機、HAPS 高空平台等）來提供廣域、跨國甚至全球的行動通訊服務。NTN 的基本組成可分為下列三類：</p>
+<ul>
+<li>sat-gateway（衛星閘道）
+<ul>
+<li>負責將 NTN 與地面的公共資料網路（如 Internet、5GC）連接</li>
+<li>與衛星或 UAS 之間以 feeder link（回傳鏈路） 通訊</li>
+</ul>
+</li>
+<li>衛星 / UAS（空中通訊平台）
+<ul>
+<li>承載 RF 處理設備，用以連接地面與空中的使用者</li>
+<li>可搭載「透明載荷」或「再生載荷」</li>
+<li>也可能透過 ISL（Inter-Satellite Link）星間鏈路 與其他衛星進行溝通</li>
+</ul>
+</li>
+<li>UE（使用者設備）
+<ul>
+<li>位於衛星或 UAS 的 beam 覆蓋範圍內</li>
+<li>透過 service link（服務鏈路） 與空中平台連線</li>
+</ul>
+</li>
+</ul>
+<h3 id="單一空中平台產生的問題覆蓋範圍與-gateway-稀少">單一空中平台產生的問題：覆蓋範圍與 gateway 稀少</h3>
+<p>在下圖可以看到衛星和無人機等空中通訊設備會透過 service link &amp; feeder link 的方式和地面進行通訊，在此簡化情境中，僅有單一空中平台提供覆蓋，但這也暴露了一個關鍵限制：空中平台的覆蓋範圍內不一定存在地面 gateway。例如，當一顆 LEO 衛星移動到海洋上空時，其覆蓋區域內可能完全沒有地面站。若此時某位使用者正在通話，雖然 service link 仍能連上衛星，但因缺乏可用的 feeder link，資料無法回傳至地面網路，使用者可能必須等到衛星再次覆蓋陸地、或下一顆具有 gateway 連線能力的衛星接手，可能延遲數十分鐘。這種情形顯然無法滿足 5G 所要求的即時性與服務連續性。</p>
+<blockquote class="markdown-blockquote">
+<p>衛星或 UAS 通常會在其視野（field of view）內產生多個 beam，beam footprint 通常呈橢圓形。
+<img src="/images/3gpp/img1.png" alt="alt text" node="[object Object]"/></p>
+</blockquote>
+<p>為了解決「覆蓋範圍有限」與「gateway 密度不足」的問題，NTN 通常不是部署一顆，而是部署大量的衛星 / UAS 節點形成一個星座（constellation）。</p>
+<p><img src="/images/3gpp/img2.png" alt="alt text" node="[object Object]"/></p>
+<h3 id="ntn-plateform-類型">NTN plateform 類型</h3>
+<ul>
+<li>大部分 GEO 都是同步衛星</li>
+<li>LEO 通常不會在眼前停留超過十多分鐘</li>
+</ul>
+<p>衛星與地面之間的通訊必須同時考量通訊品質與設備保護，其中一項重要原因是：若接收端收到的訊號功率過強，而設備本身的耐受能力不足，就可能造成元件損壞，而為了避免「被訊號燒掉」，就必須採用成本更高、可承受大幅功率變動的高階射頻設備。</p>
+<p>以圓形軌道的 LEO、MEO 與 GEO 衛星為例，它們相對於地表位置變化較為可預期，因此能夠提供較穩定的接收功率，終端設備的設計也較為簡單。然而，HEO（Highly Elliptical Orbit，高橢圓軌道）衛星在軌道上與地表距離變化劇烈，導致接收端的訊號強度會大幅波動，因此需要更高成本、更耐受高功率變動的 RF 設備才能維持正常運作。也因此，HEO 衛星較常用於太空探測或特定軍事應用，而不是一般民用通訊場景。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>platform 類型</th><th>高度範圍</th><th>軌道</th><th>典型 beam footprint</th></tr></thead><tbody><tr><td><strong>LEO 衛星</strong></td><td>300–1500 km</td><td>環繞地球的近地軌道</td><td>100–1000 km</td></tr><tr><td><strong>MEO 衛星</strong></td><td>7000–25000 km</td><td>中地球軌道</td><td>100–1000 km</td></tr><tr><td><strong>GEO 衛星</strong></td><td>35,786 km</td><td>固定於地球某點的仰角/方位</td><td>200–3500 km</td></tr><tr><td><strong>UAS（含 HAPS）</strong></td><td>8–50 km（HAPS 多為 20 km）</td><td>——</td><td>5–200 km</td></tr><tr><td><strong>HEO 衛星</strong></td><td>400–50000 km</td><td>橢圓軌道</td><td>200–3500 km</td></tr></tbody></table>
+<p><img src="/images/3gpp/img3.png" alt="alt text" node="[object Object]"/></p>
+<h3 id="衛星-payload">衛星 payload</h3>
+<p>這裡所指的 payload 並非通訊封包中的 payload，而是衛星或 UAS 平台上，為了執行特定任務（如觀測、通訊或導航）而設計的功能性次系統。在 NTN 架構中，衛星或 UAS 可能搭載以下兩種類型的通訊酬載：</p>
+<h4 id="transparent-payload">Transparent Payload</h4>
+<p>Transparent Payload 主要負責將接收到的 RF 訊號以最基本的方式轉發，並不進行通訊協定層面的處理，屬於「訊號放大轉發（bent-pipe）」架構，具有低複雜度與低延遲的特性，它的特色就是訊號波形不會被改變，幾乎不做解調或處理。</p>
+<p>另外，之所以需要進行濾波、頻率轉換與放大，是因為 uplink（地面 → 太空） 與 downlink（太空 → 地面） 所使用的頻段通常不同，衛星必須在中繼時切換至適合下行傳輸的頻率，同時確保訊號品質符合通訊需求。</p>
+<ul>
+<li>radio frequency filtering</li>
+<li>frequency conversion</li>
+<li>amplification</li>
+</ul>
+<h4 id="regenerative-payload">regenerative payload</h4>
+<p>regenerative payload 會在衛星或 UAS 平台上執行更進階的訊號處理，相當於在空中放置部分或完整的基地台功能。與 Transparent Payload 僅放大與轉發訊號不同，regenerative payload 會先透過 demodulation/decoding 將 uplink 訊號還原成基頻資料，再經由 coding/modulation 重新封裝成 downlink，因此相當於在衛星上對訊號進行完整的重新打包（regeneration）。</p>
+<p>包含以下典型功能：</p>
+<ul>
+<li>radio frequency filtering</li>
+<li>frequency conversion</li>
+<li>amplification</li>
+<li>demodulation/decoding、coding/modulation</li>
+<li>switch and/or routing</li>
+<li>having all or part of base station functions (e.g. gNB)</li>
+<li>Inter-satellite links (ISL) optionally in case of a constellation of satellites</li>
+</ul>
+<p>如果沒有 regeneration，資料一定要回到地面 gateway 才能被解碼，再傳給下一顆衛星或下一個 UE，造成更多的延遲</p>
+<p><img src="/images/3gpp/img5.png" alt="alt text" node="[object Object]"/></p>
+<h2 id="non-terrestrial-networks-reference-scenarios">Non-Terrestrial Networks reference scenarios</h2>
+<p>依照衛星軌道類型和衛星 payload 類型兩個維度對 NTN 進行分類，並將不同組合對應到 3GPP 設定的情境 Scenario A / B / C1 / C2 / D1 / D2。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>衛星軌道</th><th>Beam 模式</th><th>Transparent</th><th>Regenerative</th></tr></thead><tbody><tr><td>GEO</td><td>固定覆蓋</td><td>A</td><td>B</td></tr><tr><td>LEO</td><td>steerable beam</td><td>C1</td><td>D1</td></tr><tr><td>LEO</td><td>beam 隨衛星移動</td><td>C2</td><td>D2</td></tr></tbody></table>
+<p>ps. MEO 在商業上比較不常用，因為他軌道高但又不能同步，需要更高成本去做地面設備、接收發送訊號，且延遲久</p>
+<h3 id="steerable-beamsearth-fixed">Steerable Beams（Earth-fixed）</h3>
+<ul>
+<li>LEO 衛星快速移動</li>
+<li>Beam（藍色覆蓋區）會持續指向地球上同一個地區</li>
+</ul>
+<pre><code node="[object Object]">   (Satellite moving →)
+        🛰️
+         \   beam steer
+          \ ↘
+           🌍 fixed spot
+</code></pre>
+<h3 id="beams-move-with-satellitesatellite-fixed">Beams Move With Satellite（Satellite-fixed）</h3>
+<ul>
+<li>衛星移動時</li>
+<li>Beam footprint 會掃過地面，不在固定位置</li>
+</ul>
+<pre><code node="[object Object]">   (Satellite moving →)
+        🛰️
+         \ 
+          \  beam stays under satellite
+           🌍 footprint sweeps across ground
+</code></pre>
+<blockquote class="markdown-blockquote">
+<p>Earth-fixed beam 指的是，即使衛星本身在移動，波束覆蓋區（beam footprint）仍然固定在地球表面某一位置不動。Steerable beam 衛星內的天線陣列會不斷重新調整波束角度才能實現。</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>參數</th><th>GEO 為基礎的非地面接取網路 (Scenario A &amp; B)</th><th>LEO 為基礎的非地面接取網路 (Scenario C &amp; D)</th></tr></thead><tbody><tr><td><strong>軌道類型 (Orbit type)</strong></td><td>以固定仰角／方位維持相對地球上某點的定點位置（同步軌道）</td><td>繞地球運行的圓形軌道</td></tr><tr><td><strong>高度 (Altitude)</strong></td><td>35,786 公里</td><td>600 公里 / 1,200 公里</td></tr><tr><td><strong>服務鏈路頻段 (Spectrum, service link)</strong></td><td>&lt; 6 GHz（例：2 GHz）<br/>&gt; 6 GHz（例：下行 20 GHz、上行 30 GHz）</td><td>&lt; 6 GHz（例：2 GHz）<br/>&gt; 6 GHz（例：下行 20 GHz、上行 30 GHz）</td></tr><tr><td><strong>最大通道頻寬 (Max channel bandwidth capability)</strong></td><td>低於 6 GHz：30 MHz <br/>高於 6 GHz：1 GHz</td><td>低於 6 GHz：30 MHz <br/>高於 6 GHz：1 GHz</td></tr><tr><td><strong>酬載類型 (Payload)</strong></td><td>Scenario A：Transparent（僅射頻功能）<br/>Scenario B：Regenerative（包含部分或全部 RAN 功能）</td><td>Scenario C：Transparent（僅射頻功能）<br/>Scenario D：Regenerative（包含部分或全部 RAN 功能）</td></tr><tr><td><strong>星間鏈路 (Inter-Satellite Link)</strong></td><td>無</td><td>Scenario C：無 <br/>Scenario D：可有／可無（兩者皆可能）</td></tr><tr><td><strong>地球固定波束 (Earth-fixed beams)</strong></td><td>是</td><td>Scenario C1：是（可轉向波束 steerable beams）<br/>Scenario C2：否（波束隨衛星移動）<br/>Scenario D1：是（可轉向波束 steerable beams）<br/>Scenario D2：否（波束隨衛星移動）</td></tr><tr><td><strong>最大波束覆蓋直徑（edge to edge）</strong></td><td>3500 km</td><td>1000 km</td></tr><tr><td><strong>最低仰角（sat-gateway 與 UE）</strong></td><td>服務鏈路 10°、回傳鏈路 10°</td><td>服務鏈路 10°、回傳鏈路 10°</td></tr><tr><td><strong>衛星與 UE 之間的最遠距離（在最低仰角）</strong></td><td>40,581 km</td><td>1,932 km（600 km 高度）<br/>3,131 km（1,200 km 高度）</td></tr><tr><td><strong>最大往返時延（僅傳播延遲）</strong></td><td>Scenario A：541.46 ms（service + feeder）<br/>Scenario B：270.73 ms（service link only）</td><td>Scenario C（透明酬載：service + feeder）：<br/>25.77 ms（600 km）<br/>41.77 ms（1200 km）<br/><br/>Scenario D（再生酬載：service only）：<br/>12.89 ms（600 km）<br/>20.89 ms（1200 km）</td></tr><tr><td><strong>單一 cell 內最大差分延遲</strong></td><td>10.3 ms</td><td>600 km：3.12 ms <br/>1200 km：3.18 ms</td></tr><tr><td><strong>最大都卜勒偏移（地球固定 UE）</strong></td><td>0.93 ppm <br/><br/><strong>Doppler shift 公式：</strong><br/>f&#x27; = f (1 + Δv / c)<br/>f：發射頻率<br/>Δv：相對速度<br/>c：光速</td><td>24 ppm（600 km）<br/>21 ppm（1200 km）</td></tr><tr><td><strong>最大都卜勒偏移變化率（地球固定 UE）</strong></td><td>0.000045 ppm/s</td><td>0.27 ppm/s（600 km）<br/>0.13 ppm/s（1200 km）</td></tr><tr><td><strong>地表上 UE 的移動速度</strong></td><td>1200 km/h（例如：飛機）</td><td>500 km/h（例如：高速列車）<br/>最高可達 1200 km/h（例如：飛機）</td></tr><tr><td><strong>UE 天線類型</strong></td><td>全向性天線（線性極化），假設 0 dBi</td><td>全向性天線（線性極化），假設 0 dBi<br/>指向性天線（等效孔徑直徑可達 60 cm，圓極化）</td></tr><tr><td><strong>UE 發射功率 (Tx Power)</strong></td><td>全向性天線：UE power class 3，最高 200 mW</td><td>指向性天線：最高可達 20 W</td></tr><tr><td><strong>UE 噪聲指數 (Noise Figure)</strong></td><td>全向性天線：7 dB<br/>指向性天線：1.2 dB</td><td>全向性天線：7 dB<br/>指向性天線：1.2 dB</td></tr><tr><td><strong>Service link（服務鏈路）</strong></td><td>3GPP 定義的新無線電介面（NR）</td><td>3GPP 定義的新無線電介面（NR）</td></tr><tr><td><strong>Feeder link（回傳鏈路）</strong></td><td>3GPP 或非 3GPP 定義的無線介面</td><td>3GPP 或非 3GPP 定義的無線介面</td></tr></tbody></table>
+<p>可以看到在欄位 &quot;最大往返時延（僅傳播延遲）&quot;，Scenario C 的時間很明顯比 Scenario D 多，這是因為 Scenario C 的 Transparent payload 無法做解調，所以路徑變成：</p>
+<pre><code node="[object Object]">UE → 衛星（service 上行） → 地面 gateway（feeder 下行） → 衛星（feeder 上行） → UE（service 下行）
+</code></pre>
+<p>然而 Scenario D 只需要計算</p>
+<pre><code node="[object Object]">UE → 衛星（service 上行）
+UE ← 衛星（service 下行）
+</code></pre>
+<p>另外「仰角」會決定 UE 與衛星之間連線的幾何路徑長度，</p>
+<ul>
+<li>UE 在頭頂仰角高 → 衛星最近</li>
+</ul>
+<pre><code node="[object Object]">      🛰 衛星
+       |
+       |   （最短）
+       |
+      🧍 UE
+</code></pre>
+<ul>
+<li>UE 在地平線附近（仰角 0°）→ 衛星最遠
+<ul>
+<li>因為地球是球體，在仰角 0° 時 UE 幾乎看不到衛星（視線沿地球表面切線），所以距離變成「地球邊緣 → 太空」的斜邊</li>
+</ul>
+</li>
+</ul>
+<pre><code node="[object Object]">衛星  🛰
+       \
+        \
+         \       （最遠）
+          \
+           🧍 UE
+</code></pre>
+<p>所以用 GEO 例子來看數字差多少，會發現</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>情境</th><th>距離</th></tr></thead><tbody><tr><td>正頭頂（仰角 90°）</td><td><strong>35,786 km</strong>（高度）</td></tr><tr><td>仰角 10°（3GPP 最低可見度）</td><td><strong>40,581 km</strong></td></tr><tr><td>仰角 0°（理論極限）</td><td><strong>更長，甚至超過 42,000 km</strong></td></tr></tbody></table>
+<p>而 GEO 高度非常高，spot beam 投射到地表會被放大，這是因為在這麼高的位置上，只要天線指向地面稍微偏斜，beam 在地球表面上的 footprint 就會變大。再搭配低仰角的情況，就會因為 beam 是斜著照到地球表面，使得橢圓投影變長。因此 3GPP 使用「覆蓋邊緣（低仰角）」來定義最大 footprint</p>
+<pre><code node="[object Object]">      衛星 (非常高)
+        \     ← beam 傾斜照射
+         \
+          \___________________   ← 地球表面投影變長
+</code></pre>
+<p>HTS（高吞吐量衛星）技術使 spot beam 更聚焦，但 footprint 還是大</p>
+<ul>
+<li>HTS（High Throughput Satellite）
+<ul>
+<li>使用多個高增益 spot beams</li>
+<li>每個 spot beam 比傳統 GEO 覆蓋小很多（不是覆蓋整個大陸那種）</li>
+<li>但在 GEO 高度下，再小的 beam 投到地球上都會變大</li>
+</ul>
+</li>
+</ul>
+<h3 id="其他小補充">其他小補充</h3>
+<ul>
+<li>用於延遲計算的光速為 <strong>299,792,458 m/s</strong>。</li>
+<li>GEO 的最大波束覆蓋尺寸是依據先進的 GEO 高吞吐量系統（HTS）估算，  假設使用覆蓋邊緣（低仰角）的 spot beams，所以最大波束覆蓋直徑（edge to edge）	3500km</li>
+</ul></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/3GPP-Radio-Layer-1-issues-and-related-solutions/" data-discover="true"><img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=400" alt="3GPP - Radio Layer 1 issues and related solutions"/><div><h4>3GPP - Radio Layer 1 issues and related solutions</h4><span class="related-category">3GPP</span></div></a><a class="related-card" href="/blog/3GPP-Multi-connectivity-involving-NTN-based-NG-RAN/" data-discover="true"><img src="/images/3gpp/img18.png" alt="3GPP - Multi connectivity involving NTN-based NG-RAN"/><div><h4>3GPP - Multi connectivity involving NTN-based NG-RAN</h4><span class="related-category">3GPP</span></div></a><a class="related-card" href="/blog/3GPP-Transparent-satellite-based-NG-RAN-architecture/" data-discover="true"><img src="/images/3gpp/img4.png" alt="3GPP - Transparent satellite based NG-RAN architecture"/><div><h4>3GPP - Transparent satellite based NG-RAN architecture</h4><span class="related-category">3GPP</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

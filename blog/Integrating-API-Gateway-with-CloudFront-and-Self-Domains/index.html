@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/AWS/architecture/img1.png"/><link rel="preload" as="image" href="https://github.com/favicon.ico"/><link rel="preload" as="image" href="https://www.google.com/s2/favicons?domain=github.com&amp;sz=128"/><link rel="preload" as="image" href="/images/AWS/architecture/img2.png"/><link rel="preload" as="image" href="/images/AWS/architecture/img3.png"/><link rel="preload" as="image" href="/images/AWS/architecture/img4.png"/><link rel="preload" as="image" href="/images/AWS/architecture/img5.png"/><link rel="preload" as="image" href="/images/AWS/architecture/img6.png"/><link rel="preload" as="image" href="/images/AWS/architecture/img7.png"/><link rel="preload" as="image" href="/images/AWS/architecture/img8.png"/><link rel="preload" as="image" href="/images/AWS/capa-under-the-hood/capa-eks.png"/><link rel="preload" as="image" href="/images/AWS/beyond-terraform/capi-concepts.svg"/><link rel="preload" as="image" href="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png"/><title>API Gateway 整合 CloudFront 與自有網域 — Kiki Huang</title><meta name="description" content="在八屆 dev team training 1 課程裡面，我們知道在 TPET 中一個 API 請求的執行路徑是： Cloudfront → API Gateway → Lambda 但在前端的工程師要怎麼讓一個 UI 元件可以發送請求執行這一連串路徑呢? 實際去看前端程式碼，大家會發現前端並沒有「..."/><link rel="canonical" href="https://ki225.github.io/blog/Integrating-API-Gateway-with-CloudFront-and-Self-Domains/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="API Gateway 整合 CloudFront 與自有網域"/><meta property="og:description" content="在八屆 dev team training 1 課程裡面，我們知道在 TPET 中一個 API 請求的執行路徑是： Cloudfront → API Gateway → Lambda 但在前端的工程師要怎麼讓一個 UI 元件可以發送請求執行這一連串路徑呢? 實際去看前端程式碼，大家會發現前端並沒有「..."/><meta property="og:url" content="https://ki225.github.io/blog/Integrating-API-Gateway-with-CloudFront-and-Self-Domains/"/><meta property="og:image" content="https://ki225.github.io/images/AWS/architecture/img1.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"API Gateway 整合 CloudFront 與自有網域","description":"在八屆 dev team training 1 課程裡面，我們知道在 TPET 中一個 API 請求的執行路徑是： Cloudfront → API Gateway → Lambda 但在前端的工程師要怎麼讓一個 UI 元件可以發送請求執行這一連串路徑呢? 實際去看前端程式碼，大家會發現前端並沒有「...","mainEntityOfPage":"https://ki225.github.io/blog/Integrating-API-Gateway-with-CloudFront-and-Self-Domains/","image":"https://ki225.github.io/images/AWS/architecture/img1.png","datePublished":"2025-11-28","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>AWS</span><span>•</span><span>Nov 28, 2025</span><span>•</span><span>4 min read</span></div></div></div><h1>API Gateway 整合 CloudFront 與自有網域</h1><div class="article-tags-header"><span class="tag">AWS</span></div></header><div class="article-body"><h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#1-%E8%83%8C%E6%99%AF%E7%9F%A5%E8%AD%98" node="[object Object]">1. 背景知識</a>
+<ul>
+<li><a href="#1-1-%E5%89%8D%E7%AB%AF%E6%98%AF%E6%80%8E%E9%BA%BC%E6%89%93-api-%E7%9A%84" node="[object Object]">1-1. 前端是怎麼打 API 的?</a></li>
+<li><a href="#1-2-base_url--path-pattern-%E8%83%8C%E5%BE%8C%E5%81%9A%E7%9A%84%E4%BA%8B" node="[object Object]">1-2. Base_url + path pattern 背後做的事?</a></li>
+</ul>
+</li>
+<li><a href="#2-%E9%80%8F%E9%81%8E-self-domain-%E6%89%93%E8%AB%8B%E6%B1%82%E5%88%B0-lambda-%E7%9A%84%E9%81%8E%E7%A8%8B%E7%99%BC%E7%94%9F%E4%BA%86%E4%BB%80%E9%BA%BC%E4%BA%8B" node="[object Object]">2. 透過 Self domain 打請求到 Lambda 的過程發生了什麼事?</a>
+<ul>
+<li><a href="#2-1-dns-%E8%A7%A3%E6%9E%90route-53" node="[object Object]">2-1. DNS 解析（Route 53）</a></li>
+<li><a href="#2-2-cloudfront%E7%B5%B1%E4%B8%80%E5%85%A5%E5%8F%A3--path-based-routing" node="[object Object]">2-2. CloudFront：統一入口 + Path-based routing</a></li>
+<li><a href="#2-3-%E5%B0%8F%E7%B5%90%E6%9E%B6%E6%A7%8B%E5%9C%96" node="[object Object]">2-3. 小結架構圖</a></li>
+</ul>
+</li>
+<li><a href="#3-%E5%A6%82%E6%9E%9C%E6%88%91%E4%BB%8A%E5%A4%A9%E8%A6%81%E5%BB%BA%E7%AB%8B%E4%B8%80%E5%80%8B%E6%96%B0%E7%9A%84-api-gateway%E8%A6%81%E6%80%8E%E9%BA%BC%E8%AE%93%E8%AB%8B%E6%B1%82%E9%80%8F%E9%81%8E-domain-%E6%89%93%E9%80%B2%E4%BE%86" node="[object Object]">3. 如果我今天要建立一個新的 API gateway，要怎麼讓請求透過 domain 打進來?</a>
+<ul>
+<li><a href="#3-1-%E8%A8%AD%E5%AE%9A-api-custom-domain--%E5%89%B5%E5%BB%BA-a-record" node="[object Object]">3-1. 設定 API Custom Domain &amp; 創建 A Record</a></li>
+<li><a href="#3-2-cloudfront-%E9%80%A3%E6%8E%A5" node="[object Object]">3-2. Cloudfront 連接</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="1-背景知識">1. 背景知識</h2>
+<p>在八屆 <a href="https://youtu.be/oTzyq0q3KV0?si=cRQ6hEZFdNS2Hk7A" node="[object Object]" target="_blank" rel="noopener noreferrer">dev team training 1 課程</a>裡面，我們知道在 TPET 中一個 API 請求的執行路徑是：</p>
+<blockquote class="markdown-blockquote">
+<p>Cloudfront → API Gateway → Lambda</p>
+</blockquote>
+<p>但在前端的工程師要怎麼讓一個 UI 元件可以發送請求執行這一連串路徑呢?</p>
+<p><img src="/images/AWS/architecture/img1.png" alt="alt text" node="[object Object]"/></p>
+<h3 id="1-1-前端是怎麼打-api-的">1-1. 前端是怎麼打 API 的?</h3>
+<p>實際去看前端程式碼，大家會發現前端並沒有「指定要打哪一個 API Gateway」，而是統一呼叫一個 <strong>Base URL</strong>，再搭配不同的 <strong>Path Pattern</strong> 來區分功能。例如以下這段程式碼對 <code node="[object Object]">${base_url}/runs</code> 發送 HTTP GET 請求，其實背後做的事情是呼叫 email-service 的 <code node="[object Object]">/runs</code> API。</p>
+<p><a href="https://github.com/aws-educate-tw/email-sender-nextjs/blob/f484fbfb94b13cb0d0583fefb353f8fcd0172191/src/app/emailHistory/page.tsx#L95" target="_blank" rel="noopener noreferrer" class="bookmark-card"><span class="bookmark-content"><span class="bookmark-text"><span class="bookmark-title">https://github.com/aws-educate-tw/email-sender-nextjs/blob/f484fbfb94b13cb0d0583fefb353f8fcd0172191/src/app/emailHistory/page.tsx#L95</span><span class="bookmark-link"><img src="https://github.com/favicon.ico" alt="" class="bookmark-favicon"/><span>github.com</span></span></span><span class="bookmark-icon"><img src="https://www.google.com/s2/favicons?domain=github.com&amp;sz=128" alt=""/></span></span></a></p>
+<h3 id="1-2-base_url--path-pattern-背後做的事">1-2. Base_url + path pattern 背後做的事?</h3>
+<p>以前端專案的 netlify bot 所建立的 preview 畫面而言，背後呼叫的其實是 <a href="https://api.tpet.aws-educate.tw/dev" node="[object Object]" target="_blank" rel="noopener noreferrer"><code node="[object Object]">https://api.tpet.aws-educate.tw/dev</code></a> 這個 URL，再依據<strong>環境</strong>、<strong>服務類型</strong>和<strong>功能</strong>加上 <strong>Path Pattern</strong>，例如：<code node="[object Object]">/dev/email-service/runs</code></p>
+<blockquote class="markdown-blockquote">
+<p>白話比喻呼叫 Base_url + path pattern，其實就像打電話到同一個總機（Base URL），再說一個分機號碼（path pattern）就可以找到對應專員。</p>
+</blockquote>
+<p>這時候大家可能有個疑惑是，既然我們發送 API 的請求流程是 Cloudfront → API Gateway → Lambda，那為什麼不是直接打 cloudfront distribution 的 domain (<a href="https://dxxxxxxxx.cloudfront.net/" node="[object Object]" target="_blank" rel="noopener noreferrer">https://dxxxxxxxx.cloudfront.net</a>) 呢? 當我們使用自有網域來當呼叫的 URL，背後又是如何導向到 cloudfront 呢?</p>
+<hr/>
+<h2 id="2-透過-self-domain-打請求到-lambda-的過程發生了什麼事">2. 透過 Self domain 打請求到 Lambda 的過程發生了什麼事?</h2>
+<p>以在 netlify bot 建立的預覽畫面執行 GET <code node="[object Object]">/runs</code> 為例子，背後其實會呼叫 <code node="[object Object]">GET /dev/runs</code> ，而這個舉動實際上是發送請求到完整 URL <a href="https://api.tpet.aws-educate.tw/dev/runs" node="[object Object]" target="_blank" rel="noopener noreferrer"><code node="[object Object]">https://api.tpet.aws-educate.tw/dev/runs</code></a>。整個請求一路上會經過以下幾個階段：</p>
+<h3 id="2-1-dns-解析route-53">2-1. DNS 解析（Route 53）</h3>
+<p>當瀏覽器看到 <code node="[object Object]">api.tpet.aws-educate.tw</code> 時：</p>
+<ol>
+<li>會透過 Route 53 進行 DNS lookup</li>
+<li>Route 53 回傳一個 CloudFront distribution domain (<a href="http://dxxxxx.cloudfront.net/" node="[object Object]" target="_blank" rel="noopener noreferrer">dxxxxx.cloudfront.net</a>)，這樣請求就可以進入到 Cloudfront</li>
+</ol>
+<div class="callout" style="border-left-color:#3b82f6" data-type="info"><div class="callout-icon" style="color:#3b82f6">ℹ️</div><div class="callout-content">
+如果是配置 CNAME ，才會中間會解析出 CloudFront Distribution Endpoint 再解析出 IP，但我們是用 Alias (A Record) 會直接解析到 CloudFront 的 Anycast IP
+<pre><code node="[object Object]">dig api.tpet.aws-educate.tw
+
+; &lt;&lt;&gt;&gt; DiG 9.10.6 &lt;&lt;&gt;&gt; api.tpet.aws-educate.tw
+;; global options: +cmd
+;; Got answer:
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 11086
+;; flags: qr rd ra; QUERY: 1, ANSWER: 4, AUTHORITY: 4, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 4096
+;; QUESTION SECTION:
+;api.tpet.aws-educate.tw.	IN	A
+
+;; ANSWER SECTION:
+api.tpet.aws-educate.tw. 60	IN	A	3.169.121.127
+api.tpet.aws-educate.tw. 60	IN	A	3.169.121.80
+api.tpet.aws-educate.tw. 60	IN	A	3.169.121.109
+api.tpet.aws-educate.tw. 60	IN	A	3.169.121.65
+
+;; AUTHORITY SECTION:
+aws-educate.tw.		300	IN	NS	ns-1103.awsdns-09.org.
+aws-educate.tw.		300	IN	NS	ns-1728.awsdns-24.co.uk.
+aws-educate.tw.		300	IN	NS	ns-4.awsdns-00.com.
+aws-educate.tw.		300	IN	NS	ns-668.awsdns-19.net.
+
+</code></pre>
+</div></div>
+<h3 id="2-2-cloudfront統一入口--path-based-routing">2-2. CloudFront：統一入口 + Path-based routing</h3>
+<p>CloudFront 根據 <strong>Request Path</strong> 與 <strong>Behavior 設定的 Path Pattern</strong> 決定轉發到哪一個 <strong>Origin。</strong></p>
+<ol>
+<li>
+<p>Cloudfront Origin</p>
+<ul>
+<li>
+<p>在 TPET 中， Origin 即 API Gateway 的 Custom Domain，這實現了讓請求透過 Cloudfront 傳遞到不同 API Gateway 的串接 。</p>
+<p><img src="/images/AWS/architecture/img2.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+<li>
+<p>Cloudfront Behavior</p>
+<ul>
+<li>
+<p>至於如何判斷什麼情況要傳到哪個 API gateway，就是在 behavior 這邊去做定義，比方說</p>
+<ul>
+<li>當請求後面的 pattern 是 <code node="[object Object]">/dev/email-service/*</code>  → 就打給 <code node="[object Object]">dev-email-service.internal-api-tpet.aws-educate.tw</code> (dev 環境裡面的 email-service api gateway)</li>
+<li>當請求後面的 pattern 是 <code node="[object Object]">/prod/auth/*</code>  → 就打給 <code node="[object Object]">prod-auth-service.internal-api-tpet.aws-educate.tw</code> (prod 環境裡面的 email-service api gateway)</li>
+</ul>
+<p><img src="/images/AWS/architecture/img3.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="2-3-小結架構圖">2-3. 小結架構圖</h3>
+<p>總結剛剛的這串流程，可以把 Self domain 打請求到 Lambda 的過程總結成以下的圖</p>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<hr/>
+<h2 id="3-如果我今天要建立一個新的-api-gateway要怎麼讓請求透過-domain-打進來">3. 如果我今天要建立一個新的 API gateway，要怎麼讓請求透過 domain 打進來?</h2>
+<h3 id="3-1-設定-api-custom-domain--創建-a-record">3-1. 設定 API Custom Domain &amp; 創建 A Record</h3>
+<ol>
+<li>
+<p><strong>建立 Custom Domain Name</strong></p>
+<ul>
+<li>
+<p>在 API Gateway 設定專屬網域（例：<code node="[object Object]">dev-onboarding-internal-api-tpet.aws-educate.tw</code>）。</p>
+<p><img src="/images/AWS/architecture/img4.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>設定 API Mappings</strong></p>
+<ul>
+<li>
+<p>要讓剛剛建立的 Custom Domain Name 知道要對應的是哪個 API gateway</p>
+<p><img src="/images/AWS/architecture/img5.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>Stage: <code node="[object Object]">dev</code></p>
+</li>
+<li>
+<p>Path:  <code node="[object Object]">dev</code></p>
+</li>
+<li>
+<p>關鍵邏輯：Mapping Path 會「抵銷」網址中的第一層路徑。若網址為 <code node="[object Object]">/dev/onboarding/test</code>，Path 設為 <code node="[object Object]">dev</code>，API 內部資源只需處理 <code node="[object Object]">/onboarding/test</code>。</p>
+<p><img src="/images/AWS/architecture/img6.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Route 53 設定</strong></p>
+<ul>
+<li>
+<p>在替 Custom Domain Name 設定 Route53 A record  之前，沒有人知道 Custom Domain Name 到底要如何解析，所以接下來的步驟就是要讓大家知道這個 Custom Domain Name 是誰?</p>
+</li>
+<li>
+<p>進入 route53 選 domain <code node="[object Object]">aws-educate.tw</code>，替 Custom Domain Name 建立 A 記錄，開啟 Alias (別名)</p>
+</li>
+<li>
+<p>選擇指向 API Gateway 的 endpoint</p>
+<p><img src="/images/AWS/architecture/img7.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+</ol>
+<div class="callout" style="border-left-color:#3b82f6" data-type="info"><div class="callout-icon" style="color:#3b82f6">ℹ️</div><div class="callout-content">
+小驗收時間!!
+<p>假設你完成了 3-1 步驟，想確認有沒有成功的話可以執行以下指令，理論上要回傳預期的內容喔! 如果沒有的話，你也可以試著研究看看回傳的 DNS 解析過程，判斷請求有成功丟到哪?沒有成功丟到哪? 這樣會讓你更有方向是哪裡出錯!</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#6a9955"># 以 dev 環境的 onboarding-test 為例</span><span>
+</span><span></span><span class="token" style="color:#dcdcaa">curl</span><span> </span><span class="token" style="color:#9cdcfe">-v</span><span> https://dev-onboarding-test-internal-api-tpet.aws-educate.tw/dev/onboarding/test</span></code></div></pre>
+</div></div>
+<h3 id="3-2-cloudfront-連接">3-2. Cloudfront 連接</h3>
+<ol>
+<li>
+<p>Origin (來源) 設定</p>
+<ul>
+<li>
+<p>Origin Domain: 填入 Step 1 建立的 API Gateway 自定義網域。</p>
+</li>
+<li>
+<p>Origin Path: 保持空白。</p>
+<ul>
+<li><em>避坑指南</em>：若在此填寫 <code node="[object Object]">/dev</code>，CloudFront 轉發時會多加一層路徑，導致 API Gateway 報 404。</li>
+</ul>
+<p><img src="/images/AWS/architecture/img8.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+<li>
+<p>Behavior (行為) 設定</p>
+<ul>
+<li>
+<p>Path Pattern: 設定觸發路徑（例：<code node="[object Object]">/dev/onboarding/*</code>，這只是為了和 dev 環境的 api gateway 做區分）。</p>
+</li>
+<li>
+<p>Origin Request Policy: 必須選 <code node="[object Object]">Managed-AllViewerExceptHostHeader</code>。</p>
+<ul>
+<li>重要原因：API Gateway 是靠 <code node="[object Object]">Host</code> 標頭識別 Mapping 規則。CloudFront 必須將 Host 換成 API Gateway 的網域（<code node="[object Object]">dev-onboarding-...</code>）而非原始網域（<code node="[object Object]">api.tpet...</code>）。</li>
+</ul>
+</li>
+<li>
+<p>Cache Policy: 選 <code node="[object Object]">Managed-CachingDisabled</code> 確保 API 回應即時。</p>
+<p><img src="/images/AWS/architecture/img3.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+</li>
+<li>
+<p>調整順序 (Precedence)</p>
+<ul>
+<li><strong>原則</strong>：越具體（細分）的路徑優先級越高。</li>
+<li><strong>動作</strong>：將新的 <code node="[object Object]">/dev/onboarding/*</code> 移動到最廣域的 <code node="[object Object]">/dev/*</code> 規則之上。</li>
+</ul>
+</li>
+</ol>
+<div class="callout" style="border-left-color:#3b82f6" data-type="info"><div class="callout-icon" style="color:#3b82f6">ℹ️</div><div class="callout-content">
+小驗收時間!!
+<p>假設你完成了 3-2 步驟，想確認有沒有成功的話可以執行以下指令，理論上要回傳預期的內容喔! 如果沒有的話，你也可以試著研究看看回傳的 DNS 解析過程，判斷請求有成功丟到哪?沒有成功丟到哪? 這樣會讓你更有方向是哪裡出錯!</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#6a9955"># 以 dev 環境的 onboarding-test 為例</span><span>
+</span><span></span><span class="token" style="color:#dcdcaa">curl</span><span> </span><span class="token" style="color:#9cdcfe">-v</span><span> https://api.tpet.aws-educate.tw/dev/onboarding/test</span></code></div></pre>
+</div></div></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/how-capa-detects-eks-node-group-scaling/" data-discover="true"><img src="/images/AWS/capa-under-the-hood/capa-eks.png" alt="How Does CAPA Know When an EKS Node Group Scales?"/><div><h4>How Does CAPA Know When an EKS Node Group Scales?</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/capa-with-eks/" data-discover="true"><img src="/images/AWS/beyond-terraform/capi-concepts.svg" alt="Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API"/><div><h4>Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/5g-on-eks/" data-discover="true"><img src="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png" alt="Running 5G Core on Amazon EKS：Challenges and Architectural Design"/><div><h4>Running 5G Core on Amazon EKS：Challenges and Architectural Design</h4><span class="related-category">AWS</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/AWS/beyond-terraform/capi-concepts.svg"/><link rel="preload" as="image" href="/images/AWS/beyond-terraform/eks-specify-networking-2026.png"/><link rel="preload" as="image" href="/images/AWS/capa-under-the-hood/capa-eks.png"/><link rel="preload" as="image" href="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png"/><link rel="preload" as="image" href="/images/AWS/student-builder-group-leaders/img1.png"/><title>Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API — Kiki Huang</title><meta name="description" content="K8s 作為容器管理，可以透過 Deployment 管理 Pod 的生命週期，當 Pod 意外消失時，Controller 會自動建立新的 Pod，使實際狀態符合預期狀態。但最近在做 HA 題目就探討到，如果是 Kubernetes Cluster 也掛掉了又該怎麼處理呢？有沒有可能透過相同的 C..."/><link rel="canonical" href="https://ki225.github.io/blog/capa-with-eks/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API"/><meta property="og:description" content="K8s 作為容器管理，可以透過 Deployment 管理 Pod 的生命週期，當 Pod 意外消失時，Controller 會自動建立新的 Pod，使實際狀態符合預期狀態。但最近在做 HA 題目就探討到，如果是 Kubernetes Cluster 也掛掉了又該怎麼處理呢？有沒有可能透過相同的 C..."/><meta property="og:url" content="https://ki225.github.io/blog/capa-with-eks/"/><meta property="og:image" content="https://ki225.github.io/images/AWS/beyond-terraform/capi-concepts.svg"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API","description":"K8s 作為容器管理，可以透過 Deployment 管理 Pod 的生命週期，當 Pod 意外消失時，Controller 會自動建立新的 Pod，使實際狀態符合預期狀態。但最近在做 HA 題目就探討到，如果是 Kubernetes Cluster 也掛掉了又該怎麼處理呢？有沒有可能透過相同的 C...","mainEntityOfPage":"https://ki225.github.io/blog/capa-with-eks/","image":"https://ki225.github.io/images/AWS/beyond-terraform/capi-concepts.svg","datePublished":"2026-11-29","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>AWS</span><span>•</span><span>Nov 29, 2026</span><span>•</span><span>11 min read</span></div></div></div><h1>Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API</h1><div class="article-tags-header"><span class="tag">AWS</span><span class="tag">kubernetes</span><span class="tag">EKS</span><span class="tag">CAPA</span></div></header><div class="article-body"><h2 id="table-of-content">Table of Content</h2>
+<ul>
+<li><a href="#intro" node="[object Object]">Intro</a></li>
+<li><a href="#1-kubernetes-managing-kubernetes" node="[object Object]">1. Kubernetes Managing Kubernetes</a>
+<ul>
+<li><a href="#11-what-is-cluster-api" node="[object Object]">1.1 What Is Cluster API?</a></li>
+<li><a href="#12-management-cluster-and-workload-cluster" node="[object Object]">1.2 Management Cluster and Workload Cluster</a></li>
+<li><a href="#13-cluster-api-provider-architecture" node="[object Object]">1.3 Cluster API Provider Architecture</a></li>
+</ul>
+</li>
+<li><a href="#2-managing-amazon-eks-with-capacluster-api-provider-aws" node="[object Object]">2. Managing Amazon EKS with CAPA(cluster-api-provider-aws)</a>
+<ul>
+<li><a href="#21-amazon-eks-architecture" node="[object Object]">2.1 Amazon EKS Architecture</a></li>
+<li><a href="#22-mapping-cluster-api-resources-to-aws" node="[object Object]">2.2 Mapping Cluster API Resources to AWS</a></li>
+<li><a href="#23-from-machinepool-to-ec2-instances" node="[object Object]">2.3 From MachinePool to EC2 Instances</a></li>
+<li><a href="#24-self-managed-and-managed-worker-nodes" node="[object Object]">2.4 Self-Managed and Managed Worker Nodes</a></li>
+</ul>
+</li>
+<li><a href="#3-provisioning-and-managing-an-eks-cluster" node="[object Object]">3. Provisioning and Managing an EKS Cluster</a>
+<ul>
+<li><a href="#31-preparing-the-management-cluster" node="[object Object]">3.1 Preparing the Management Cluster</a></li>
+<li><a href="#32-defining-the-workload-cluster" node="[object Object]">3.2 Defining the Workload Cluster</a></li>
+<li><a href="#33-accessing-the-workload-cluster" node="[object Object]">3.3 Accessing the Workload Cluster</a></li>
+<li><a href="#34-scaling-worker-nodes" node="[object Object]">3.4 Scaling Worker Nodes</a></li>
+<li><a href="#35-upgrading-and-cleaning-up-the-cluster" node="[object Object]">3.5 Upgrading and Cleaning up the Cluster</a></li>
+</ul>
+</li>
+<li><a href="#4-conclusion" node="[object Object]">4. Conclusion</a></li>
+<li><a href="#5-references" node="[object Object]">5. References</a></li>
+</ul>
+<h2 id="intro">Intro</h2>
+<p>K8s 作為容器管理，可以透過 Deployment 管理 Pod 的生命週期，當 Pod 意外消失時，Controller 會自動建立新的 Pod，使實際狀態符合預期狀態。但最近在做 HA 題目就探討到，如果是 Kubernetes Cluster 也掛掉了又該怎麼處理呢？有沒有可能透過相同的 Controller Pattern，管理 Kubernetes Cluster 的建立、Scaling、升級與刪除？</p>
+<p>最近在看 Kubernetes Cluster API 的時候，發現還真的可以這樣做！從指定 EKS 的 Region、Kubernetes 版本、Worker Node 的機器規格，到壓測結束後把整個測試環境刪掉，都可以透過 <code node="[object Object]">kubectl</code> 來操作。這篇筆記就來看看，當我下了 <code node="[object Object]">kubectl apply -f shop.yaml</code> 之後，到底是誰幫我去 AWS 建立這些資源的？</p>
+<p><img src="/images/AWS/beyond-terraform/capi-concepts.svg" alt="Management Cluster 裡的 CAPI 與 Infrastructure Controllers 管理兩個 Workload Cluster，兩個 Cluster 物件各自擁有對應的 MachineDeployment。" node="[object Object]"/></p>
+<p><em>圖中以 MachineDeployment 為例，這些物件都放在 Management Cluster 裡，實際跑應用程式的 Worker Node 則在各自的 Workload Cluster 裡。後面建立 EKS Managed Node Group 時，會用到另一種資源 MachinePool。</em></p>
+<h2 id="1-kubernetes-managing-kubernetes">1. Kubernetes Managing Kubernetes</h2>
+<h3 id="11-what-is-cluster-api">1.1 What Is Cluster API?</h3>
+<p>我一開始看到 Cluster API 這個名字的時候，第一個想到的就是平常下 <code node="[object Object]">kubectl</code> 指令時會連到的 <code node="[object Object]">kube-apiserver</code>。但回頭看上面那張圖，左邊已經有一個 <code node="[object Object]">Cluster 1</code> 了，怎麼右邊又有一個 <code node="[object Object]">Workload Cluster 1</code>？這兩個到底差在哪裡？</p>
+<p>假設上圖中的 Workload Cluster 1 就是我們想在 AWS 上建立的 EKS Cluster，並將它命名為 <code node="[object Object]">shop</code>，在實際建立 EKS 之前，我們會先在 Management Cluster 裡面建立一個名為 <code node="[object Object]">shop</code> 的 <code node="[object Object]">Cluster</code> 物件，也就是上圖左邊的 Cluster 1，用來描述我們想要建立的 Kubernetes Cluster。接著，CAPI 和 CAPA 的 Controller 會根據這個物件及其相關設定，逐步在 AWS 上建立對應的 EKS Cluster，也就是上圖右邊的 Workload Cluster 1。</p>
+<p>因此，即使 AWS 上的 EKS 還在建立中，我們也已經可以透過 <code node="[object Object]">kubectl get cluster shop</code> 查詢這個物件的狀態了！</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>kubectl get cluster shop </span><span class="token" style="color:#9cdcfe">-o</span><span> yaml</span></code></div></pre>
+<p>這個指令查到的是左邊的 <code node="[object Object]">Cluster</code> 物件，它跟平常用 <code node="[object Object]">kubectl get deployment</code> 查到的 Deployment 一樣，它也有自己的 <code node="[object Object]">spec</code> 和 <code node="[object Object]">status</code>，所以即使右邊的 EKS 還沒建好，我就已經可以從左邊這個物件的 <code node="[object Object]">status</code> 查看建立進度了！</p>
+<p>那原本的 k8s 怎麼看得懂 <code node="[object Object]">kind: Cluster</code>，又怎麼知道要去 AWS 幫我開機器？其實就是靠 CAPI。CAPI 是 Kubernetes SIG Cluster Lifecycle 底下的專案。安裝時會透過 Custom Resource Definition（CRD），讓 API Server 認得 <code node="[object Object]">Cluster</code>、<code node="[object Object]">MachineDeployment</code>、<code node="[object Object]">MachinePool</code> 等資源。</p>
+<p>那誰負責去 AWS 建立 EKS 呢？這部分就交給 Cluster API Provider AWS（CAPA）的 Controller。</p>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<p><em>Figure 1a. 當 kubectl 顯示 shop created 時，k8s 裡的 Cluster 物件已經建好了，AWS 上的 EKS 可能還在建立中。</em></p>
+<p>這邊把範圍縮小一點，來看壓測時很常遇到的兩個需求。假設我想把訂單服務從 6 個 Pod 增加到 10 個，跟把底下跑這些 Pod 的 EC2 從 3 台增加到 5 台，分別要改哪裡？</p>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<p><em>Figure 1b. 以 EKS Managed Node Group 為例，兩邊修改的欄位都叫做 replicas，單位卻不一樣。圖中省略了負責處理這些物件的 Controller。</em></p>
+<p>如果我在 EKS 裡把 <code node="[object Object]">Deployment.spec.replicas</code> 改成 10，原本的三台機器又放不下新增的四個 Pod，在還沒安裝 Cluster Autoscaler 的情況下，就會看到有些 Pod 一直停在 <code node="[object Object]">Pending</code>。這時候就算再把 10 改成 20，也只會有更多 Pod 在排隊。</p>
+<p>要多開兩台機器，這次就要回到左邊的 Management Cluster，把 <code node="[object Object]">MachinePool.spec.replicas</code> 從 3 改成 5。CAPA 會去更新 EKS Node Group 的目標容量，等新的 EC2 啟動、加入 EKS 後，原本排隊的 Pod 才有機會被分配到這兩台 Node 上。</p>
+<p>不過講到這邊，好像少交代了一件事。如果我現在手邊只有一台裝好 Docker 的筆電，連 <code node="[object Object]">shop</code> 都還沒建立，那第一個接收 <code node="[object Object]">kubectl apply -f shop.yaml</code> 的 Management Cluster 又是從哪裡來的？</p>
+<h3 id="12-management-cluster-and-workload-cluster">1.2 Management Cluster and Workload Cluster</h3>
+<p>平常我們會先有一個 Cluster，才有辦法對它下 <code node="[object Object]">kubectl</code> 指令。所以要用 k8s 管理 k8s，還是得先有第一個 k8s。</p>
+<p>這邊可以先用 <a href="https://kind.sigs.k8s.io/" node="[object Object]" target="_blank" rel="noopener noreferrer">kind</a>（Kubernetes IN Docker）在自己的電腦上建立一個小型的 Cluster，並把 CAPI 以及負責跟 AWS 溝通的 Controller 部署在上面。接著把剛剛的 <code node="[object Object]">shop.yaml</code> 套用到這個 Cluster，讓 Controller 幫我們到 AWS 上建立 EKS。</p>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<p><em>Figure 2. 同一個 Management Cluster 可以管理多個 Workload Cluster，兩個環境的應用程式各自部署在自己的 Cluster 裡。</em></p>
+<ul>
+<li><strong>Management Cluster</strong> 是放 CAPI 相關資源及 Controller 的地方。等等要修改的 <code node="[object Object]">MachinePool</code> 就放在這邊。</li>
+<li><strong>Workload Cluster</strong> 是被管理的 Cluster，也就是實際上會拿來跑電商平台的 EKS。</li>
+</ul>
+<p>那我把筆電闔起來，大家就不能買東西了嗎？</p>
+<p>已經建立好的 EKS 和 EC2 還在 AWS 上，EKS 裡的 Deployment Controller 也還是可以管理訂單服務的 Pod。只是跑在筆電裡的 CAPA 暫時沒辦法幫我們處理 EKS 的設定變更了。</p>
+<p>有些做法會先用 kind 當作暫時的 Bootstrap Cluster，等長期使用的 Management Cluster 建好後，再透過 <a href="https://cluster-api.sigs.k8s.io/clusterctl/commands/move" node="[object Object]" target="_blank" rel="noopener noreferrer">clusterctl move</a> 把管理所需的物件移過去。這篇為了方便觀察，從建立到刪除都會用同一個 kind，所以先不要把它刪掉。</p>
+<h3 id="13-cluster-api-provider-architecture">1.3 Cluster API Provider Architecture</h3>
+<p>前面提到的 <code node="[object Object]">Cluster</code> 跟 <code node="[object Object]">MachinePool</code> 裡面都沒有 AWS。那如果今天我想在 AWS 上開的是 EC2，另外一個人想在 Azure 上開 VM，CAPI 怎麼知道要呼叫哪一家的 API？</p>
+<p>這邊就會用到 Provider。以我們要建立的 Cluster 來看，可以把工作分成以下幾個部分。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Provider</th><th>以這次的 EKS 為例</th></tr></thead><tbody><tr><td>Core Provider</td><td>CAPI 負責處理 Cluster、MachinePool 等共用資源之間的關係及生命週期</td></tr><tr><td>Infrastructure Provider</td><td>處理 VPC、Subnet、Security Group 及機器等雲端資源</td></tr><tr><td>Control Plane Provider</td><td>透過 EKS API 建立及更新 Control Plane</td></tr><tr><td>Bootstrap Provider</td><td>準備機器啟動後，加入 Kubernetes Cluster 所需要的設定</td></tr></tbody></table>
+<p><a href="https://github.com/kubernetes-sigs/cluster-api-provider-aws" node="[object Object]" target="_blank" rel="noopener noreferrer">Cluster API Provider AWS</a>（CAPA）在這邊除了提供 AWS Infrastructure Provider，也有 EKS Control Plane 和 Bootstrap 的實作。所以這幾個角色不一定要分別安裝四套不同的軟體。</p>
+<h2 id="2-managing-amazon-eks-with-capacluster-api-provider-aws">2. Managing Amazon EKS with CAPA(cluster-api-provider-aws)</h2>
+<h3 id="21-amazon-eks-architecture">2.1 Amazon EKS Architecture</h3>
+<p>先不談 CAPI，平常若要從 AWS Console 建立 EKS，要先在 EKS 的頁面按下 Create cluster，選好 Kubernetes 版本、IAM Role、VPC 和 Subnet。</p>
+<p><img src="/images/AWS/beyond-terraform/eks-specify-networking-2026.png" alt="EKS Console 建立 Cluster 的第二步 Specify networking，畫面中選了一個 VPC 和四個分布在兩個可用區的 Subnet。" node="[object Object]"/></p>
+<p><em>第一步 Configure cluster 選好 Kubernetes 版本和 IAM Role 後，就會來到上圖的 Specify networking，選擇 VPC 和 Subnet。圖片取自 <a href="https://aws.amazon.com/blogs/containers/amazon-eks-now-supports-control-plane-egress-through-your-vpc/" node="[object Object]" target="_blank" rel="noopener noreferrer">AWS Containers Blog（2026 年 6 月）</a>。</em></p>
+<p>等 Cluster 的狀態變成 <code node="[object Object]">ACTIVE</code>，如果這時候就去執行 <code node="[object Object]">kubectl get nodes</code>，會看到幾台機器？</p>
+<p>以這邊沒有開啟 EKS Auto Mode、也還沒加入任何運算資源的環境來說，答案是 0 台。前面建立的是 AWS 幫我們維運的 Control Plane，而要讓訂單服務的 Pod 有地方可以跑，還要到 Compute 的頁面新增 Node Group。</p>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<p><em>Figure 3. 以 EC2 作為 Data Plane 的 EKS Cluster。三台 EC2 啟動後，分別透過 kubelet 向同一個 API Server 註冊。</em></p>
+<p>假設其中一台 EC2 被終止，底下的 Auto Scaling Group（ASG）發現目前只有兩台，會再補一台回來，這時候即使完全沒有安裝 Kubernetes Cluster Autoscaler，ASG 本身也能做這件事，因為我們一開始就已經告訴它要維持三台了。</p>
+<h3 id="22-mapping-cluster-api-resources-to-aws">2.2 Mapping Cluster API Resources to AWS</h3>
+<p>接著把前面在 Console 填寫的資料，換成 CAPA 的寫法。建議可以先從下面這張圖的左邊開始看，等等 YAML 裡面出現的 <code node="[object Object]">ref</code> 就是在描述這些物件之間的關係。</p>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<p><em>Figure 4. 左邊是 CAPI 共用的資源，透過 kind 和 name 找到 CAPA 的實作。圖中三個名為 shop-pool 的物件可以同時存在，因為它們的 kind 不同。</em></p>
+<p>比較特別的是 <code node="[object Object]">AWSManagedCluster</code>。照名字來看，我原本會預期 Region、VPC 這些資訊應該要填在這邊，但如果去翻 CAPA 的 <a href="https://github.com/kubernetes-sigs/cluster-api-provider-aws/blob/v2.13.1/templates/cluster-template-eks-managedmachinepool.yaml" node="[object Object]" target="_blank" rel="noopener noreferrer">Managed Machine Pool 範本</a>，會發現它的 <code node="[object Object]">spec</code> 竟然是空的！</p>
+<p>在這個 Managed Control Plane 的架構下，<code node="[object Object]">Cluster.spec.infrastructureRef</code> 仍然需要一個對應的 Infrastructure 物件。實際上跟建立 EKS 及網路有關的設定，可以在 <code node="[object Object]">AWSManagedControlPlane.spec</code> 裡找到。所以看完 <code node="[object Object]">AWSManagedCluster</code>，記得再順著 <code node="[object Object]">controlPlaneRef</code> 往下找。</p>
+<h3 id="23-from-machinepool-to-ec2-instances">2.3 From MachinePool to EC2 Instances</h3>
+<p>假設我們希望平常先開 3 台 <code node="[object Object]">m5.large</code>，活動期間最多可以擴充到 10 台，離峰時段則至少留 2 台。如果現在要把這四個值填回 Figure 4，分別會放在哪裡？</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>需求</th><th>Management Cluster 裡的欄位</th><th>AWS 端的設定</th></tr></thead><tbody><tr><td>目前希望有 3 台</td><td><code node="[object Object]">MachinePool.spec.replicas</code></td><td><code node="[object Object]">desiredSize</code></td></tr><tr><td>至少 2 台</td><td><code node="[object Object]">AWSManagedMachinePool.spec.scaling.minSize</code></td><td><code node="[object Object]">minSize</code></td></tr><tr><td>最多 10 台</td><td><code node="[object Object]">AWSManagedMachinePool.spec.scaling.maxSize</code></td><td><code node="[object Object]">maxSize</code></td></tr><tr><td>每台使用 m5.large</td><td><code node="[object Object]">AWSManagedMachinePool.spec.instanceType</code></td><td><code node="[object Object]">instanceTypes</code></td></tr></tbody></table>
+<p>這也是為什麼前面要有兩個名字很像的 MachinePool。換到其他 Cloud Provider，我一樣可以描述需要三台機器，但 <code node="[object Object]">m5.large</code> 這個規格就只有 AWS 看得懂了。</p>
+<p>另外，這邊我們使用的是 Amazon Linux 2023（AL2023），所以 Bootstrap 的部分會看到 <code node="[object Object]">NodeadmConfig</code>。CAPA 可以依照這份設定產生 Bootstrap Data，機器上則有 <code node="[object Object]">nodeadm</code> 負責初始化。這個例子沒有另外指定 <code node="[object Object]">AWSLaunchTemplate</code>，走的是 EKS Managed Node Group 預設的啟動流程。如果想要自己加 User Data，要再看 <a href="https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html" node="[object Object]" target="_blank" rel="noopener noreferrer">Launch Template 的設定</a>，不能光看有產生 Bootstrap Secret，就認為 EC2 一定有讀到裡面的內容。</p>
+<h3 id="24-self-managed-and-managed-worker-nodes">2.4 Self-Managed and Managed Worker Nodes</h3>
+<p>如果有去 CAPA 的 repo 搜尋 MachinePool，還會看到一個少了 Managed 的 <code node="[object Object]">AWSMachinePool</code>。這兩種做法最後都可能在 EC2 的頁面看到 ASG，差別在哪裡？</p>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<p><em>Figure 5. 同樣使用 EKS Control Plane，Worker Node 可以選擇自行管理或交給 EKS 管理，圖中是兩種不同的 infrastructureRef 寫法。</em></p>
+<p>如果希望自己控制 ASG 以及 EC2 的更新流程，可以選擇上面那條路。走下面這條路時，例如要更新 Node Group 使用的 AMI，CAPA 可以請 EKS 執行 Node Group Update，再由 EKS 協調底下機器的替換。</p>
+<p>接下來的實作會使用第二種方式。</p>
+<h2 id="3-provisioning-and-managing-an-eks-cluster">3. Provisioning and Managing an EKS Cluster</h2>
+<h3 id="31-preparing-the-management-cluster">3.1 Preparing the Management Cluster</h3>
+<p>這邊用 Linux 和 Bash 來示範，先準備好 Docker、kind、kubectl 及 AWS CLI v2。另外還有兩個名字很像的 CLI，一個是管理 CAPI Provider 用的 <a href="https://github.com/kubernetes-sigs/cluster-api/releases/tag/v1.13.6" node="[object Object]" target="_blank" rel="noopener noreferrer">clusterctl</a>，另一個是 CAPA 提供的 <a href="https://github.com/kubernetes-sigs/cluster-api-provider-aws/releases/tag/v2.13.1" node="[object Object]" target="_blank" rel="noopener noreferrer">clusterawsadm</a>，等等會用它準備 AWS IAM 的設定。可以從連結下載對應作業系統及 CPU 架構的執行檔，核對 checksum 後放到 PATH 裡。</p>
+<p>先開一個 Terminal，在一個新的目錄裡執行以下指令，後面會把這個視窗稱為 Terminal 1。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#4ec9b0">umask</span><span> 077
+</span><span></span><span class="token" style="color:#4ec9b0">export</span><span> </span><span class="token assign-left" style="color:#9cdcfe">AWS_REGION</span><span class="token" style="color:#d4d4d4">=</span><span>ap-northeast-1
+</span><span></span><span class="token" style="color:#4ec9b0">export</span><span> </span><span class="token assign-left" style="color:#9cdcfe">KUBECONFIG</span><span class="token" style="color:#d4d4d4">=</span><span class="token" style="color:#ce9178">&quot;</span><span class="token environment" style="color:#9cdcfe">$PWD</span><span class="token" style="color:#ce9178">/management.kubeconfig&quot;</span><span>
+</span>
+<span>kind create cluster </span><span class="token" style="color:#9cdcfe">--name</span><span> management </span><span class="token" style="color:#9cdcfe">--kubeconfig</span><span> </span><span class="token" style="color:#ce9178">&quot;</span><span class="token" style="color:#9cdcfe">$KUBECONFIG</span><span class="token" style="color:#ce9178">&quot;</span><span>
+</span>kubectl config current-context
+<!-- -->kubectl get nodes</code></div></pre>
+<p>此時應該會看到 <code node="[object Object]">kind-management</code>，底下只有一台 <code node="[object Object]">management-control-plane</code>。這台 Node 就是本機的 Docker Container。</p>
+<p>接下來有兩件事要處理。第一個是誰可以幫我到 AWS 上建立資源？另一個是建立好的 EKS Control Plane 以及底下的 EC2 要使用哪一個 IAM Role？先使用有權限建立 CloudFormation Stack 及 IAM 資源的身分，準備下面這份 <code node="[object Object]">bootstrap-config.yaml</code>，這是給 <code node="[object Object]">clusterawsadm</code> 看的設定檔，先不要拿去 <code node="[object Object]">kubectl apply</code>。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-yaml" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> bootstrap.aws.infrastructure.cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta1
+</span><span></span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> AWSIAMConfiguration
+</span><span></span><span class="token key" style="color:#ce9178">spec</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">eks</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>    </span><span class="token key" style="color:#ce9178">managedMachinePool</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>      </span><span class="token key" style="color:#ce9178">disable</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#569cd6">false</span></code></div></pre>
+<p>特別把 <code node="[object Object]">disable: false</code> 寫出來，是因為這個版本的 <a href="https://github.com/kubernetes-sigs/cluster-api-provider-aws/blob/v2.13.1/cmd/clusterawsadm/api/bootstrap/v1beta1/defaults.go" node="[object Object]" target="_blank" rel="noopener noreferrer">預設設定</a> 會關閉 Managed Machine Pool 專用 Role 的建立。可以先用 <code node="[object Object]">print-config</code> 查看預設值，再確認要建立或更新的 Stack 是否已經被其他環境使用。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>aws sts get-caller-identity
+</span>clusterawsadm bootstrap iam print-config
+<span>clusterawsadm bootstrap iam create-cloudformation-stack </span><span class="token" style="color:#9cdcfe">--config</span><span> bootstrap-config.yaml</span></code></div></pre>
+<p>等 Stack 建立完成，換成有 CAPA Controller 所需權限的 AWS Profile。下面的 <code node="[object Object]">capa-controller</code> 是範例名稱，要換成自己設定好的 Profile，這邊要注意不要把剛剛用來建 IAM 的管理員身分也一起交給 Controller。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#4ec9b0">export</span><span> </span><span class="token assign-left" style="color:#9cdcfe">AWS_PROFILE</span><span class="token" style="color:#d4d4d4">=</span><span>capa-controller
+</span>aws sts get-caller-identity
+<span></span><span class="token" style="color:#4ec9b0">export</span><span> </span><span class="token assign-left" style="color:#9cdcfe">EXP_MACHINE_POOL</span><span class="token" style="color:#d4d4d4">=</span><span>true
+</span><span></span><span class="token assign-left" style="color:#9cdcfe">AWS_B64ENCODED_CREDENTIALS</span><span class="token" style="color:#d4d4d4">=</span><span class="token" style="color:#9cdcfe">$(</span><span class="token" style="color:#9cdcfe">clusterawsadm bootstrap credentials encode-as-profile </span><span class="token" style="color:#9cdcfe">--profile</span><span class="token" style="color:#9cdcfe"> </span><span class="token" style="color:#ce9178">&quot;</span><span class="token" style="color:#ce9178">$AWS_PROFILE</span><span class="token" style="color:#ce9178">&quot;</span><span class="token" style="color:#9cdcfe">)</span><span>
+</span><span></span><span class="token" style="color:#4ec9b0">export</span><span> AWS_B64ENCODED_CREDENTIALS
+</span>
+<span>clusterctl init </span><span class="token" style="color:#9cdcfe">--core</span><span> cluster-api:v1.13.6 </span><span class="token" style="color:#d4d4d4">\</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">--bootstrap</span><span> kubeadm:v1.13.6 --control-plane kubeadm:v1.13.6 </span><span class="token" style="color:#d4d4d4">\</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">--infrastructure</span><span> aws:v2.13.1
+</span><span></span><span class="token" style="color:#4ec9b0">unset</span><span> AWS_B64ENCODED_CREDENTIALS
+</span>
+<span>kubectl get pods </span><span class="token" style="color:#9cdcfe">-n</span><span> capa-system
+</span><span>kubectl api-resources </span><span class="token" style="color:#d4d4d4">|</span><span> </span><span class="token" style="color:#dcdcaa">grep</span><span> </span><span class="token" style="color:#9cdcfe">-i</span><span> machinepool</span></code></div></pre>
+<p><code node="[object Object]">EXP_MACHINE_POOL</code> 要在 <code node="[object Object]">clusterctl init</code> 之前設定，因為 CAPA 在安裝時就會決定要不要啟用 MachinePool Controller。上面也安裝了 CAPI 預設的 kubeadm Providers，不過等等 <code node="[object Object]">shop</code> 的 Control Plane 會指向 <code node="[object Object]">AWSManagedControlPlane</code>。</p>
+<p>另外 Base64 編碼過的 Credentials 一樣可以被還原，kubeconfig 也包含連線所需的資訊，這幾個檔案及變數都不要放到 Git 裡，如果用的是暫時性的 Credentials，記得留意有效期限，後面刪除資源時 CAPA 一樣需要 AWS 的權限。</p>
+<h3 id="32-defining-the-workload-cluster">3.2 Defining the Workload Cluster</h3>
+<p>接著把 Figure 4 的六個物件放到同一份 <code node="[object Object]">shop.yaml</code>。這邊我們刻意把 AWS 上的 Node Group 取名為 <code node="[object Object]">workers</code>，讓它跟 k8s 裡的 <code node="[object Object]">shop-pool</code> 不同，等等下指令的時候比較好區分。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-yaml" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta1
+</span><span></span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> Cluster
+</span><span></span><span class="token key" style="color:#ce9178">metadata</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop
+</span><span></span><span class="token key" style="color:#ce9178">spec</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">clusterNetwork</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>    </span><span class="token key" style="color:#ce9178">pods</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>      </span><span class="token key" style="color:#ce9178">cidrBlocks</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#ce9178">&quot;192.168.0.0/16&quot;</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">infrastructureRef</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>    </span><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> infrastructure.cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta2
+</span><span>    </span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> AWSManagedCluster
+</span><span>    </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop
+</span><span>  </span><span class="token key" style="color:#ce9178">controlPlaneRef</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>    </span><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> controlplane.cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta2
+</span><span>    </span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> AWSManagedControlPlane
+</span><span>    </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop</span><span class="token" style="color:#d4d4d4">-</span><span>cp
+</span><span></span><span class="token" style="color:#d4d4d4">---</span><span>
+</span><span></span><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> infrastructure.cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta2
+</span><span></span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> AWSManagedCluster
+</span><span></span><span class="token key" style="color:#ce9178">metadata</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop
+</span><span></span><span class="token key" style="color:#ce9178">spec</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span class="token" style="color:#d4d4d4">}</span><span>
+</span><span></span><span class="token" style="color:#d4d4d4">---</span><span>
+</span><span></span><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> controlplane.cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta2
+</span><span></span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> AWSManagedControlPlane
+</span><span></span><span class="token key" style="color:#ce9178">metadata</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop</span><span class="token" style="color:#d4d4d4">-</span><span>cp
+</span><span></span><span class="token key" style="color:#ce9178">spec</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">eksClusterName</span><span class="token" style="color:#d4d4d4">:</span><span> shop
+</span><span>  </span><span class="token key" style="color:#ce9178">region</span><span class="token" style="color:#d4d4d4">:</span><span> ap</span><span class="token" style="color:#d4d4d4">-</span><span>northeast</span><span class="token" style="color:#d4d4d4">-</span><span class="token" style="color:#b5cea8">1</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">sshKeyName</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;&quot;</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">version</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;v1.35.0&quot;</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">tokenMethod</span><span class="token" style="color:#d4d4d4">:</span><span> aws</span><span class="token" style="color:#d4d4d4">-</span><span>cli
+</span><span></span><span class="token" style="color:#d4d4d4">---</span><span>
+</span><span></span><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta1
+</span><span></span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> MachinePool
+</span><span></span><span class="token key" style="color:#ce9178">metadata</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop</span><span class="token" style="color:#d4d4d4">-</span><span>pool
+</span><span></span><span class="token key" style="color:#ce9178">spec</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">clusterName</span><span class="token" style="color:#d4d4d4">:</span><span> shop
+</span><span>  </span><span class="token key" style="color:#ce9178">replicas</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#b5cea8">3</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">template</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>    </span><span class="token key" style="color:#ce9178">spec</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>      </span><span class="token key" style="color:#ce9178">clusterName</span><span class="token" style="color:#d4d4d4">:</span><span> shop
+</span><span>      </span><span class="token key" style="color:#ce9178">version</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#ce9178">&quot;v1.35.0&quot;</span><span>
+</span><span>      </span><span class="token key" style="color:#ce9178">bootstrap</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>        </span><span class="token key" style="color:#ce9178">configRef</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>          </span><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> bootstrap.cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta2
+</span><span>          </span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> NodeadmConfig
+</span><span>          </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop</span><span class="token" style="color:#d4d4d4">-</span><span>pool
+</span><span>      </span><span class="token key" style="color:#ce9178">infrastructureRef</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>        </span><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> infrastructure.cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta2
+</span><span>        </span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> AWSManagedMachinePool
+</span><span>        </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop</span><span class="token" style="color:#d4d4d4">-</span><span>pool
+</span><span></span><span class="token" style="color:#d4d4d4">---</span><span>
+</span><span></span><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> infrastructure.cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta2
+</span><span></span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> AWSManagedMachinePool
+</span><span></span><span class="token key" style="color:#ce9178">metadata</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop</span><span class="token" style="color:#d4d4d4">-</span><span>pool
+</span><span></span><span class="token key" style="color:#ce9178">spec</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">eksNodegroupName</span><span class="token" style="color:#d4d4d4">:</span><span> workers
+</span><span>  </span><span class="token key" style="color:#ce9178">amiType</span><span class="token" style="color:#d4d4d4">:</span><span> AL2023_x86_64_STANDARD
+</span><span>  </span><span class="token key" style="color:#ce9178">instanceType</span><span class="token" style="color:#d4d4d4">:</span><span> m5.large
+</span><span>  </span><span class="token key" style="color:#ce9178">scaling</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>    </span><span class="token key" style="color:#ce9178">minSize</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#b5cea8">2</span><span>
+</span><span>    </span><span class="token key" style="color:#ce9178">maxSize</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#b5cea8">10</span><span>
+</span><span></span><span class="token" style="color:#d4d4d4">---</span><span>
+</span><span></span><span class="token key" style="color:#ce9178">apiVersion</span><span class="token" style="color:#d4d4d4">:</span><span> bootstrap.cluster.x</span><span class="token" style="color:#d4d4d4">-</span><span>k8s.io/v1beta2
+</span><span></span><span class="token key" style="color:#ce9178">kind</span><span class="token" style="color:#d4d4d4">:</span><span> NodeadmConfig
+</span><span></span><span class="token key" style="color:#ce9178">metadata</span><span class="token" style="color:#d4d4d4">:</span><span>
+</span><span>  </span><span class="token key" style="color:#ce9178">name</span><span class="token" style="color:#d4d4d4">:</span><span> shop</span><span class="token" style="color:#d4d4d4">-</span><span>pool
+</span><span></span><span class="token key" style="color:#ce9178">spec</span><span class="token" style="color:#d4d4d4">:</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span class="token" style="color:#d4d4d4">}</span></code></div></pre>
+<p>這份 YAML 裡有兩種版本。一個是每份物件最上面的 <code node="[object Object]">apiVersion</code>，要對應到 Management Cluster 上有安裝的 CRD，另一個是 <code node="[object Object]">spec</code> 裡面的 <code node="[object Object]">version</code>，才是想要建立的 Kubernetes 版本，這邊以 1.35 為例，操作前可以先確認 <a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html" node="[object Object]" target="_blank" rel="noopener noreferrer">EKS 支援的版本</a> 和目標 Region，再一起調整 Control Plane 和 MachinePool 的設定。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>kubectl apply --dry-run</span><span class="token" style="color:#d4d4d4">=</span><span>server </span><span class="token" style="color:#9cdcfe">-n</span><span> default </span><span class="token" style="color:#9cdcfe">-f</span><span> shop.yaml
+</span><span>kubectl apply </span><span class="token" style="color:#9cdcfe">-n</span><span> default </span><span class="token" style="color:#9cdcfe">-f</span><span> shop.yaml
+</span><span>clusterctl describe cluster shop </span><span class="token" style="color:#9cdcfe">-n</span><span> default
+</span><span>kubectl get awsmanagedcontrolplanes,awsmanagedmachinepools </span><span class="token" style="color:#9cdcfe">-n</span><span> default</span></code></div></pre>
+<p><code node="[object Object]">kubectl apply</code> 很快就會回傳結果，但這時候 AWS 上可能連 VPC 都還在建立，可以一邊看 <code node="[object Object]">clusterctl describe cluster</code>，一邊去 EKS Console 看什麼時候出現 <code node="[object Object]">shop</code>，接著再點進去看 Compute 裡的 <code node="[object Object]">workers</code>。</p>
+<h3 id="33-accessing-the-workload-cluster">3.3 Accessing the Workload Cluster</h3>
+<p>假設現在 EKS 和 Node Group 都已經是 <code node="[object Object]">ACTIVE</code> 了，回到剛剛的 Terminal 執行 <code node="[object Object]">kubectl get nodes</code>，結果還是只有一台 <code node="[object Object]">management-control-plane</code>，那麼另外三台跑去哪裡了？</p>
+<pre><div class="mermaid-container" style="cursor:zoom-in" title="點擊放大查看"><div>Loading diagram...</div></div></pre>
+<p><em>Figure 6. 兩邊下的指令都是 kubectl get nodes，差別在於 kubeconfig 指向哪一個 API Server。</em></p>
+<p>回到 Terminal 1，先從 Management Cluster 取得 EKS 的 kubeconfig。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>kubectl get secrets </span><span class="token" style="color:#9cdcfe">-n</span><span> default </span><span class="token" style="color:#d4d4d4">|</span><span> </span><span class="token" style="color:#dcdcaa">grep</span><span> shop
+</span><span>kubectl get secret shop-user-kubeconfig </span><span class="token" style="color:#9cdcfe">-n</span><span> default </span><span class="token" style="color:#d4d4d4">\</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">-o</span><span> </span><span class="token assign-left" style="color:#9cdcfe">jsonpath</span><span class="token" style="color:#d4d4d4">=</span><span class="token" style="color:#ce9178">&#x27;{.data.value}&#x27;</span><span> </span><span class="token" style="color:#d4d4d4">|</span><span> base64 </span><span class="token" style="color:#9cdcfe">--decode</span><span> </span><span class="token" style="color:#d4d4d4">&gt;</span><span> shop.kubeconfig</span></code></div></pre>
+<p>這邊會發現除了 <code node="[object Object]">shop-user-kubeconfig</code> 以外，還有另一個 <code node="[object Object]">shop-kubeconfig</code>，前者是給我們使用的，後者是給 CAPI 在內部操作 Workload Cluster 用的，兩份的用途可以參考 <a href="https://cluster-api-aws.sigs.k8s.io/topics/eks/creating-a-cluster#kubeconfig" node="[object Object]" target="_blank" rel="noopener noreferrer">CAPA 的說明</a>。接著在同一個目錄開 Terminal 2，使用已經獲准存取這個 EKS Cluster 且有權限列出 Node 的 IAM 身分，我們先假設這個 Profile 叫做 <code node="[object Object]">shop-user</code>。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#4ec9b0">export</span><span> </span><span class="token assign-left" style="color:#9cdcfe">AWS_PROFILE</span><span class="token" style="color:#d4d4d4">=</span><span>shop-user
+</span><span></span><span class="token" style="color:#4ec9b0">export</span><span> </span><span class="token assign-left" style="color:#9cdcfe">AWS_REGION</span><span class="token" style="color:#d4d4d4">=</span><span>ap-northeast-1
+</span><span></span><span class="token" style="color:#4ec9b0">export</span><span> </span><span class="token assign-left" style="color:#9cdcfe">KUBECONFIG</span><span class="token" style="color:#d4d4d4">=</span><span class="token" style="color:#ce9178">&quot;</span><span class="token environment" style="color:#9cdcfe">$PWD</span><span class="token" style="color:#ce9178">/shop.kubeconfig&quot;</span><span>
+</span>aws sts get-caller-identity
+<span>kubectl get nodes </span><span class="token" style="color:#9cdcfe">-o</span><span> wide</span></code></div></pre>
+<p>還記得前面 YAML 有一行 <code node="[object Object]">tokenMethod: aws-cli</code> 嗎？這份 kubeconfig 會透過 <code node="[object Object]">aws eks get-token</code> 取得 Token，用到的是當下執行 kubectl 的 Terminal 裡 AWS CLI 使用的身分，所以就算兩個人拿到同一份檔案，也有可能一個人看得到 Node，另外一個人卻收到 Unauthorized 或 Forbidden。</p>
+<h3 id="34-scaling-worker-nodes">3.4 Scaling Worker Nodes</h3>
+<p>假設 <code node="[object Object]">shop</code> 今天晚上十二點有個特賣活動，在還沒安裝 Cluster Autoscaler 的情況下，我想在活動開始前先把三台機器增加到五台，要怎麼做呢？</p>
+<p>回頭看一下 Figure 1b，這次要改的是 <code node="[object Object]">MachinePool</code> 的 <code node="[object Object]">replicas</code>。當初我們是在自己電腦上的 kind 建立 <code node="[object Object]">shop-pool</code> 的，所以先回到 <strong>Terminal 1</strong>，把 <code node="[object Object]">replicas</code> 從 3 改成 5。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>kubectl patch machinepool shop-pool </span><span class="token" style="color:#9cdcfe">-n</span><span> default </span><span class="token" style="color:#9cdcfe">--type</span><span> merge </span><span class="token" style="color:#d4d4d4">\</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">-p</span><span> </span><span class="token" style="color:#ce9178">&#x27;{&quot;spec&quot;:{&quot;replicas&quot;:5}}&#x27;</span><span>
+</span><span>kubectl get machinepool shop-pool </span><span class="token" style="color:#9cdcfe">-n</span><span> default </span><span class="token" style="color:#9cdcfe">-o</span><span> </span><span class="token assign-left" style="color:#9cdcfe">jsonpath</span><span class="token" style="color:#d4d4d4">=</span><span class="token" style="color:#ce9178">&#x27;{.spec.replicas}{&quot;\n&quot;}&#x27;</span></code></div></pre>
+<p>這邊查到的 5 是我們希望有幾台機器，那 AWS 上真的已經有五台了嗎？在同一個視窗先查 <code node="[object Object]">workers</code> 這個 Node Group 的 <code node="[object Object]">desiredSize</code>，再拿 ASG 的名稱去查底下每台 EC2 的狀態。</p>
+<blockquote class="markdown-blockquote">
+<p>這邊使用的 IAM 身分需要有查詢 EKS Node Group 和 ASG 的權限。</p>
+</blockquote>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>aws eks describe-nodegroup --cluster-name shop --nodegroup-name workers </span><span class="token" style="color:#d4d4d4">\</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">--query</span><span> </span><span class="token" style="color:#ce9178">&#x27;nodegroup.[status,scalingConfig,resources.autoScalingGroups]&#x27;</span><span>
+</span>
+<span></span><span class="token assign-left" style="color:#9cdcfe">ASG</span><span class="token" style="color:#d4d4d4">=</span><span class="token" style="color:#9cdcfe">$(</span><span class="token" style="color:#9cdcfe">aws eks describe-nodegroup --cluster-name shop --nodegroup-name workers </span><span class="token" style="color:#d4d4d4">\</span><span class="token" style="color:#9cdcfe">
+</span><span class="token" style="color:#9cdcfe">  </span><span class="token" style="color:#9cdcfe">--query</span><span class="token" style="color:#9cdcfe"> </span><span class="token" style="color:#ce9178">&#x27;nodegroup.resources.autoScalingGroups[0].name&#x27;</span><span class="token" style="color:#9cdcfe"> </span><span class="token" style="color:#9cdcfe">--output</span><span class="token" style="color:#9cdcfe"> text</span><span class="token" style="color:#9cdcfe">)</span><span>
+</span><span>aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names </span><span class="token" style="color:#ce9178">&quot;</span><span class="token" style="color:#9cdcfe">$ASG</span><span class="token" style="color:#ce9178">&quot;</span><span> </span><span class="token" style="color:#d4d4d4">\</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">--query</span><span> </span><span class="token" style="color:#ce9178">&#x27;AutoScalingGroups[0].[DesiredCapacity,Instances[].LifecycleState]&#x27;</span></code></div></pre>
+<p>接著切到 <strong>Terminal 2</strong>，看看另外兩台機器加入 EKS 了沒。這邊跟上一節一樣下 <code node="[object Object]">kubectl get nodes</code>，多加一個 <code node="[object Object]">-w</code> 就可以繼續觀察 Node 的狀態變化。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>kubectl get nodes </span><span class="token" style="color:#9cdcfe">-w</span></code></div></pre>
+<p>假設 <code node="[object Object]">shop</code> 只有這一個 Node Group，把兩邊查到的結果放在一起看，過程中可能會看到下面幾種情況。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>觀察時間點</th><th style="text-align:right">MachinePool replicas</th><th style="text-align:right">EKS desiredSize</th><th style="text-align:right">ASG 的 EC2 數量</th><th style="text-align:right">Ready Nodes</th></tr></thead><tbody><tr><td>修改前</td><td style="text-align:right">3</td><td style="text-align:right">3</td><td style="text-align:right">3</td><td style="text-align:right">3</td></tr><tr><td>kind 裡的 MachinePool 更新了</td><td style="text-align:right">5</td><td style="text-align:right">3</td><td style="text-align:right">3</td><td style="text-align:right">3</td></tr><tr><td>新的 EC2 啟動中</td><td style="text-align:right">5</td><td style="text-align:right">5</td><td style="text-align:right">5</td><td style="text-align:right">3</td></tr><tr><td>兩台都已加入且 Ready</td><td style="text-align:right">5</td><td style="text-align:right">5</td><td style="text-align:right">5</td><td style="text-align:right">5</td></tr></tbody></table>
+<p>這邊比較有趣的是，明明在 EC2 Console 已經看得到五台機器了，回到 Terminal 2 卻可能還是只有三台！還記得 Figure 3 裡的 kubelet 嗎？CAPA 更新 Node Group 的 <code node="[object Object]">desiredSize</code> 後，ASG 會再開兩台 EC2。等這兩台機器上的 kubelet 向 EKS 的 API Server 註冊，我們才會在 Terminal 2 看到新的 Node，而且剛加入時還可能是 <code node="[object Object]">NotReady</code>。</p>
+<blockquote class="markdown-blockquote">
+<p>那等五台都 <code node="[object Object]">Ready</code> 了，訂單服務就會從 6 個 Pod 變成 10 個嗎？如果 <code node="[object Object]">Deployment</code> 的 <code node="[object Object]">replicas</code> 還是寫 6，多開兩台機器也一樣只有 6 個 Pod。</p>
+</blockquote>
+<h3 id="35-upgrading-and-cleaning-up-the-cluster">3.5 Upgrading and Cleaning up the Cluster</h3>
+<p>如果要升級 Kubernetes 版本，可以先確認目前的 Node Group 和 Control Plane 版本，以及 Add-on、使用到的 API 是否支援下一個版本。EKS Control Plane 一次只能升一個 minor version，例如 1.35 升到 1.36，所以可以先調整 <code node="[object Object]">AWSManagedControlPlane.spec.version</code>，等 EKS 更新完成，再調整 <code node="[object Object]">MachinePool.spec.template.spec.version</code>，並依照 <a href="https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html" node="[object Object]" target="_blank" rel="noopener noreferrer">EKS 的升級流程</a> 檢查 Node 和 Add-on。</p>
+<p>最後如果只是為了測試，記得把資源清掉！有另外部署 Service 或 Ingress 的話，先在 Terminal 2 移除測試用的服務，等相關的 Load Balancer 等資源清理完成，確認要保留的資料都已經備份，再回 Terminal 1 執行以下指令。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>kubectl delete cluster.cluster.x-k8s.io shop </span><span class="token" style="color:#9cdcfe">-n</span><span> default </span><span class="token" style="color:#9cdcfe">--wait</span><span class="token" style="color:#d4d4d4">=</span><span>false
+</span><span>kubectl get clusters,awsmanagedcontrolplanes,awsmanagedmachinepools </span><span class="token" style="color:#9cdcfe">-n</span><span> default</span></code></div></pre>
+<p>這邊最怕的是第一步就先下了 <code node="[object Object]">kind delete cluster</code>。負責去 AWS 刪除資源的 Controller 和它的管理資料都在 kind 裡，先刪掉它，AWS 上的 EC2 可不會跟著本機的 Docker Container 一起消失。</p>
+<p>等相關物件刪除完成，另外到 AWS 確認 EKS、ASG、EC2、NAT Gateway、EIP 等資源都已經依預期釋放，才執行 <code node="[object Object]">kind delete cluster --name management</code>。前面建立 IAM 用的 CloudFormation Stack 有自己的生命週期，如果是這次測試專用的，確認沒有其他 Cluster 使用後再另外清理。</p>
+<h2 id="4-conclusion">4. Conclusion</h2>
+<p>藉由 CAPA，我們可以透過 <code node="[object Object]">kubectl</code> 建立、升級及刪除 EKS Cluster，也可以調整 Worker Node 的數量。</p>
+<p><a node="[object Object]" href="/blog/how-capa-detects-eks-node-group-scaling/" data-discover="true">下一篇</a>會從 CAPA 的 source code 出發，介紹 Controller 如何呼叫 AWS API 管理 EKS Node Group，以及當 API 請求失敗時，Controller 會怎麼處理。</p>
+<h2 id="5-references">5. References</h2>
+<ul>
+<li><a href="https://cluster-api.sigs.k8s.io/" node="[object Object]" target="_blank" rel="noopener noreferrer">Cluster API Book</a> 和 <a href="https://cluster-api-aws.sigs.k8s.io/topics/eks/creating-a-cluster" node="[object Object]" target="_blank" rel="noopener noreferrer">CAPA 的 EKS 建立流程</a></li>
+<li><a href="https://cluster-api-aws.sigs.k8s.io/clusterawsadm/clusterawsadm_bootstrap_iam_create-cloudformation-stack" node="[object Object]" target="_blank" rel="noopener noreferrer">clusterawsadm 的 IAM 設定</a> 和 <a href="https://cluster-api-aws.sigs.k8s.io/clusterawsadm/clusterawsadm_bootstrap_credentials_encode-as-profile" node="[object Object]" target="_blank" rel="noopener noreferrer">Credentials 設定</a></li>
+<li><a href="https://github.com/kubernetes-sigs/cluster-api-provider-aws/blob/v2.13.1/config/manager/manager.yaml" node="[object Object]" target="_blank" rel="noopener noreferrer">CAPA v2.13.1 的 Feature Gates</a> 和 <a href="https://github.com/kubernetes-sigs/cluster-api-provider-aws/blob/v2.13.1/pkg/cloud/services/eks/nodegroup.go#L464-L479" node="[object Object]" target="_blank" rel="noopener noreferrer">Node Group 的 Scaling 邏輯</a></li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/APIReference/API_NodegroupScalingConfig.html" node="[object Object]" target="_blank" rel="noopener noreferrer">Amazon EKS API – NodegroupScalingConfig</a></li>
+</ul></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/how-capa-detects-eks-node-group-scaling/" data-discover="true"><img src="/images/AWS/capa-under-the-hood/capa-eks.png" alt="How Does CAPA Know When an EKS Node Group Scales?"/><div><h4>How Does CAPA Know When an EKS Node Group Scales?</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/5g-on-eks/" data-discover="true"><img src="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png" alt="Running 5G Core on Amazon EKS：Challenges and Architectural Design"/><div><h4>Running 5G Core on Amazon EKS：Challenges and Architectural Design</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/aws-student-builder-group-leaders/" data-discover="true"><img src="/images/AWS/student-builder-group-leaders/img1.png" alt="AWS Student Builder Group Leader 申請心得"/><div><h4>AWS Student Builder Group Leader 申請心得</h4><span class="related-category">AWS</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

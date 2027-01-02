@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/AWS/alert-system/img0.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img2.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img1.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img16.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img3.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img4.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img5.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img6.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img7.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img8.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img9.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img10.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img11.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img12.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img13.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img14.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img15.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img17.png"/><link rel="preload" as="image" href="/images/AWS/alert-system/img18.png"/><link rel="preload" as="image" href="/images/AWS/capa-under-the-hood/capa-eks.png"/><link rel="preload" as="image" href="/images/AWS/beyond-terraform/capi-concepts.svg"/><link rel="preload" as="image" href="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png"/><title>用 AWS Lambda + Slack Bot 建立一個可擴充、事件導向、可互動的 Serverless 警報系統 — Kiki Huang</title><meta name="description" content="在上一篇筆記我們提到為什麼一個系統會需要警報系統，在接下來這篇文章就要來記錄一下有關建立這個警報系統的方法，以及為什麼這麼做的緣由。 其實現在已經可以使用 Amazon chatbot (Amazon Q Developer in chat applications) 來實現警報串 Slack 通知..."/><link rel="canonical" href="https://ki225.github.io/blog/aws-alert-system/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="用 AWS Lambda + Slack Bot 建立一個可擴充、事件導向、可互動的 Serverless 警報系統"/><meta property="og:description" content="在上一篇筆記我們提到為什麼一個系統會需要警報系統，在接下來這篇文章就要來記錄一下有關建立這個警報系統的方法，以及為什麼這麼做的緣由。 其實現在已經可以使用 Amazon chatbot (Amazon Q Developer in chat applications) 來實現警報串 Slack 通知..."/><meta property="og:url" content="https://ki225.github.io/blog/aws-alert-system/"/><meta property="og:image" content="https://ki225.github.io/images/AWS/alert-system/img0.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"用 AWS Lambda + Slack Bot 建立一個可擴充、事件導向、可互動的 Serverless 警報系統","description":"在上一篇筆記我們提到為什麼一個系統會需要警報系統，在接下來這篇文章就要來記錄一下有關建立這個警報系統的方法，以及為什麼這麼做的緣由。 其實現在已經可以使用 Amazon chatbot (Amazon Q Developer in chat applications) 來實現警報串 Slack 通知...","mainEntityOfPage":"https://ki225.github.io/blog/aws-alert-system/","image":"https://ki225.github.io/images/AWS/alert-system/img0.png","datePublished":"2025-12-08","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>AWS</span><span>•</span><span>Dec 8, 2025</span><span>•</span><span>3 min read</span></div></div></div><h1>用 AWS Lambda + Slack Bot 建立一個可擴充、事件導向、可互動的 Serverless 警報系統</h1><div class="article-tags-header"><span class="tag">AWS</span><span class="tag">DevOps</span><span class="tag">Terraform</span></div></header><div class="article-body"><h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#%E5%89%8D%E8%A8%80" node="[object Object]">前言</a></li>
+<li><a href="#%E6%88%91%E5%80%91%E7%9A%84%E9%9C%80%E6%B1%82-%E7%82%BA%E4%BB%80%E9%BA%BC%E4%B8%8D%E7%9B%B4%E6%8E%A5%E7%94%A8-amazon-chatbot" node="[object Object]">我們的需求? 為什麼不直接用 Amazon chatbot?</a>
+<ul>
+<li><a href="#amazon-chatbot-%E6%95%B4%E5%90%88-slack" node="[object Object]">Amazon chatbot 整合 Slack</a></li>
+<li><a href="#%E6%88%91%E5%80%91%E5%B8%8C%E6%9C%9B%E9%80%99%E5%80%8B-alert-system-%E5%8F%AF%E4%BB%A5%E5%81%9A%E5%88%B0%E4%BB%80%E9%BA%BC" node="[object Object]">我們希望這個 Alert System 可以做到什麼?</a></li>
+</ul>
+</li>
+<li><a href="#%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B" node="[object Object]">系統架構</a>
+<ul>
+<li><a href="#serverless-%E6%9E%B6%E6%A7%8B%E7%82%BA%E4%BB%80%E9%BA%BC%E9%81%A9%E5%90%88-slack-%E8%AD%A6%E5%A0%B1%E7%B3%BB%E7%B5%B1" node="[object Object]">Serverless 架構為什麼適合 Slack 警報系統</a></li>
+<li><a href="#%E4%BD%BF%E7%94%A8-cloudwatch-alarm-%E7%AE%A1%E7%90%86-alert-rule" node="[object Object]">使用 CloudWatch Alarm 管理 Alert Rule</a></li>
+<li><a href="#%E7%82%BA%E4%BB%80%E9%BA%BC%E4%B8%8D%E8%AE%93-alarm-%E7%9B%B4%E6%8E%A5%E8%A7%B8%E7%99%BC-slack-%E8%80%8C%E8%A6%81%E5%BC%95%E5%85%A5-sns" node="[object Object]">為什麼不讓 Alarm 直接觸發 Slack? 而要引入 SNS?</a></li>
+</ul>
+</li>
+<li><a href="#slack-%E4%B8%8D%E6%87%89%E8%A9%B2%E5%8F%AA%E6%98%AF%E9%80%9A%E7%9F%A5%E7%AE%A1%E9%81%93" node="[object Object]">Slack 不應該只是通知管道</a>
+<ul>
+<li><a href="#step-1-%E5%BB%BA%E7%AB%8B-slack-bot" node="[object Object]">Step 1. 建立 Slack Bot</a></li>
+<li><a href="#step-2-%E8%A8%AD%E5%AE%9A-permission" node="[object Object]">Step 2. 設定 Permission</a></li>
+<li><a href="#step-3-%E5%84%B2%E5%AD%98-slack-bot-secret" node="[object Object]">Step 3. 儲存 Slack Bot secret</a></li>
+<li><a href="#step-4-%E9%96%8B%E5%95%9F-incoming-webhook" node="[object Object]">Step 4. 開啟 Incoming Webhook</a></li>
+<li><a href="#step-5-%E9%96%8B%E5%95%9F-interactivity" node="[object Object]">Step 5. 開啟 Interactivity</a></li>
+<li><a href="#step-6-%E5%AE%8C%E6%88%90" node="[object Object]">Step 6. 完成</a></li>
+</ul>
+</li>
+<li><a href="#mvp-%E6%88%90%E6%9E%9C" node="[object Object]">MVP 成果</a></li>
+</ul>
+<h2 id="前言">前言</h2>
+<p>在<!-- -->上一篇筆記<!-- -->我們提到為什麼一個系統會需要警報系統，在接下來這篇文章就要來記錄一下有關建立這個警報系統的方法，以及為什麼這麼做的緣由。</p>
+<p><img src="/images/AWS/alert-system/img0.png" alt="image" node="[object Object]"/></p>
+<h2 id="我們的需求-為什麼不直接用-amazon-chatbot">我們的需求? 為什麼不直接用 Amazon chatbot?</h2>
+<h3 id="amazon-chatbot-整合-slack">Amazon chatbot 整合 Slack</h3>
+<p>其實現在已經可以使用 Amazon chatbot (Amazon Q Developer in chat applications) 來實現警報串 Slack 通知的操作，而且串接上也非常簡單，不需要自己手動設定 Slack Bot 就可以完成，而且通知的警示訊息也算挺完整的，有包含了 region、帳號、原因、Alarm 對應的 Chart，甚至支援創建 Custom Action 操作在訊息上。</p>
+<p><img src="/images/AWS/alert-system/img2.png" alt="image" node="[object Object]"/></p>
+<p>但其實從上面這張圖就可以發現 Amazon Q Chatbot 的功能還沒有足夠符合我們團隊對於警報系統的需求，這部分就包括:</p>
+<ul>
+<li>它的圖片時間內會自動消失</li>
+<li>它後續的狀態更新只會記錄在對話串，沒辦法直接更新最原始的訊息(圖片中 Alarm 解除後的綠色訊息是來自於左邊那則紅色訊息的對話串)</li>
+<li>訊息無法客製化</li>
+</ul>
+<p>總之綜合多種因素最後決定不使用 Amazon chatbot，原地鬼轉自己搞一個。(但期待之後 Amazon Q 可以把這些問題解決掉，這樣我就會去用 Q 了TT)</p>
+<h3 id="我們希望這個-alert-system-可以做到什麼">我們希望這個 Alert System 可以做到什麼?</h3>
+<p>在正式進入實作說明前，要先說一下這個系統要需要實現的部分。由於我們開發團隊日常是使用 Slack 這個通訊軟體進行溝通，包括開發上的討論、開發進度追蹤之類的，所以我們希望當問題發生時以及後續的狀況追蹤都可以在 Slack 上完成。</p>
+<p>除了通訊軟體和狀態以外，我們希望這個 Alert system 是易於擴充的，也就是說它必須隨著系統功能越來越多時支援我們彈性增加要追蹤的狀態，也就是必須支援動態增加警報規則 (Alert Rule)；再來我希望這個警報系統必須像<!-- -->這篇筆記<!-- -->所說的，紀錄發生了甚麼問題、誰去解決、狀態紀錄。而要追蹤的狀態有分成:</p>
+<ol>
+<li>Alert 發生，目前沒人接手</li>
+<li>Alert 發生，目前有人接手</li>
+<li>Alert 解決</li>
+</ol>
+<h2 id="系統架構">系統架構</h2>
+<p>經過初期的需求分析與技術評估後，我們設計了以下的 MVP 系統架構，整體設計圍繞三個核心理念：</p>
+<ul>
+<li>事件驅動架構：當監控指標超過預設 Alert rule 的閾值時，CloudWatch Alarm 會自動觸發警報事件，啟動後續的通知流程</li>
+<li>IaC 管理：使用 Terraform 宣告式地定義所有警報規則、SNS Topic 和 Lambda 函數，確保環境一致性和可追溯性</li>
+<li>所有溝通皆在相同地點：開發成員在 Slack 頻道中即時接收警報通知，並透過互動式按鈕認領處理，實現透明化的事件響應流程</li>
+</ul>
+<p><img src="/images/AWS/alert-system/img1.png" alt="image" node="[object Object]"/></p>
+<h3 id="serverless-架構為什麼適合-slack-警報系統">Serverless 架構為什麼適合 Slack 警報系統</h3>
+<p>其實對於外部企業來說，他們會比較偏愛去開機器搭配 Grafana 進行監控，但考量到我們團隊主要開發的系統本身就是完全無伺服器，因此直接整合 AWS 原生的 Alarm 功能搭配無伺服器服務 SNS、Lambda 等會是最好的選擇。</p>
+<p>再來就是考量到本身系統業務量不大，CloudWatch Alarm 被觸發的事件可能一週只發生幾次或完全不發生，使用 Lambda 只在警報發生時才計費；最後也考量到團隊人力其實沒有那麼足夠，大家也都有自己的課業或工作需要顧，使用 Lambda 節省維護成本也是最符合我們需求的選擇。</p>
+<h3 id="使用-cloudwatch-alarm-管理-alert-rule">使用 CloudWatch Alarm 管理 Alert Rule</h3>
+<p>CloudWatch Alarm 本身是 AWS 原生的監控警報服務，可以很輕鬆的整合 AWS 生態系統中的各種監控指標。而在實作上是使用 Terraform 去管理 CloudWatch Alarm 資源，因為我們團隊在開發、測試、生產環境是用 Region 做區隔，所以使用 Terraform 就可以在切換環境操作時直接用原本的程式碼部署到另一個 region 就好，大大的降低人工錯誤造成配置不一樣的風險。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-hcl" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#569CD6">resource </span><span class="token type" style="color:#9cdcfe">&quot;aws_cloudwatch_metric_alarm&quot;</span><span> </span><span class="token" style="color:#ce9178">&quot;high_cpu&quot;</span><span> </span><span class="token" style="color:#d4d4d4">{</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">alarm_name</span><span>          </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;HighCPU-WebServer&quot;</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">comparison_operator</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;GreaterThanThreshold&quot;</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">evaluation_periods</span><span>  </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#b5cea8">2</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">metric_name</span><span>         </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#ce9178">&quot;CPUUtilization&quot;</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">threshold</span><span>           </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#b5cea8">80</span><span>
+</span>
+<!-- -->    ...
+<!-- -->
+<span>  </span><span class="token" style="color:#9cdcfe">alarm_actions</span><span> </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#d4d4d4">[</span><span>aws_sns_topic.cloudwatch_alarms.arn</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>  </span><span class="token" style="color:#9cdcfe">ok_actions</span><span>    </span><span class="token" style="color:#d4d4d4">=</span><span> </span><span class="token" style="color:#d4d4d4">[</span><span>aws_sns_topic.cloudwatch_alarms.arn</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span></span><span class="token" style="color:#d4d4d4">}</span></code></div></pre>
+<h3 id="為什麼不讓-alarm-直接觸發-slack-而要引入-sns">為什麼不讓 Alarm 直接觸發 Slack? 而要引入 SNS?</h3>
+<p>其實 Alarm 大可以直接發到 Slack 就好，而不需要通過 SNS。但是這樣緊耦合的架構對於未來調整上就少了彈性，這邊給大家一個情境，假設系統未來有數百個 Alarm 被定義，但每個都直接綁死特定 Slack Channel，若之後要更換通訊軟體就必須一個一個去改，光想就覺得真的很痛苦QQ</p>
+<p>另外，如果未來需要對這些 Alert 訊息做其他的處理，我們也可以很輕鬆的擴展成 Fan-out 的多訂閱者模式，只需要像下圖一樣讓更多的 Lambda 去訂閱 SNS topic 就可以完成了，很方便吧!</p>
+<p><img src="/images/AWS/alert-system/img16.png" alt="image" node="[object Object]"/></p>
+<pre><code node="[object Object]">                    ┌──&gt; Lambda (Slack) ────&gt; Slack Channel
+                    │
+SNS Topic ──────────┼──&gt; Lambda (PagerDuty) ─&gt; On-call Engineer
+  (一次發布)         │
+                    ├──&gt; Lambda (Email) ─────&gt; Team Mailing List
+                    │
+                    ├──&gt; Lambda (Webhook) ───&gt; Monitoring Dashboard
+                    │
+                    └──&gt; Lambda (DynamoDB) ──&gt; 長期儲存警報歷史
+</code></pre>
+<h2 id="slack-不應該只是通知管道">Slack 不應該只是通知管道</h2>
+<p>為了實現自動傳送通知到 Slack Channel，並讓開發成員可以透過按鈕互動來追蹤處理狀態，接下來會需要建立 Slack Bot 來實現</p>
+<h3 id="step-1-建立-slack-bot">Step 1. 建立 Slack Bot</h3>
+<ol>
+<li>
+<p>進入 <a href="https://api.slack.com/apps" node="[object Object]" target="_blank" rel="noopener noreferrer">Slack API 官網</a>，點選</p>
+<p><img src="/images/AWS/alert-system/img3.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>定義 Slack Bot 名稱 &amp; 選擇 channel</p>
+<p><img src="/images/AWS/alert-system/img4.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>建立完成後會看到有關於這個 bot 的基本資訊</p>
+<p><img src="/images/AWS/alert-system/img5.png" alt="image" node="[object Object]"/></p>
+</li>
+</ol>
+<h3 id="step-2-設定-permission">Step 2. 設定 Permission</h3>
+<ol>
+<li>
+<p>進入 OAuth &amp; Permissions，滑到最底下，選擇以下 Scopes</p>
+<p><img src="/images/AWS/alert-system/img6.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>更改後 reinstall Slack Bot 到 channel</p>
+</li>
+</ol>
+<h3 id="step-3-儲存-slack-bot-secret">Step 3. 儲存 Slack Bot secret</h3>
+<p>直接把 Token 資訊寫入 Lambda 會有不必要的風險，所以這邊使用 AWS Secrets Manager 集中管理敏感資訊，並透過 IAM 權限控制誰能存取。</p>
+<ol>
+<li>
+<p>進入 OAuth &amp; Permissions，複製 Bot User OAuth Token，等等會儲存它</p>
+<p><img src="/images/AWS/alert-system/img7.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>進入到 AWS Secrets Manager</p>
+</li>
+<li>
+<p>選擇 secret type &amp; 存 secret</p>
+<ul>
+<li>Other type of secret</li>
+<li>Plaintext: 把原本預設的 Json 內容全部移除，接著直接貼上剛剛複製的 Bot User OAuth Token</li>
+</ul>
+<p><img src="/images/AWS/alert-system/img8.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>定義 secret 名稱</p>
+<p><img src="/images/AWS/alert-system/img9.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>剩下的保留預設</p>
+<p><img src="/images/AWS/alert-system/img10.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>完成</p>
+<p><img src="/images/AWS/alert-system/img11.png" alt="image" node="[object Object]"/></p>
+</li>
+</ol>
+<h3 id="step-4-開啟-incoming-webhook">Step 4. 開啟 Incoming Webhook</h3>
+<p>Incoming Webhook 是 Slack 提供的最簡單的訊息發送方式，它會建立一個專屬的 HTTPS URL，並透過 POST 請求發送 JSON 格式的訊息。其實這也就代表任何人只要有這個 URL 就能發訊息到該頻道，因此等等生成的 URL 在後續使用上也要小心保管，</p>
+<ol>
+<li>
+<p>在 Slack App 設定頁點開 Incoming Webhooks 頁面，打開 <strong><code node="[object Object]">Activate Incoming Webhooks</code></strong> 開關，打開後畫面如下</p>
+<p><img src="/images/AWS/alert-system/img12.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>滑到下方，點 <strong>Add New Webhook</strong></p>
+<p><img src="/images/AWS/alert-system/img13.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>選頻道</p>
+<p><img src="/images/AWS/alert-system/img14.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>完成</p>
+</li>
+</ol>
+<h3 id="step-5-開啟-interactivity">Step 5. 開啟 Interactivity</h3>
+<p>由於我們需要新增按鈕功能來控制 Alert 狀態變更，所以會需要發送請求給 Slack Bot，並讓 Slack Bot 幫我們把請求重新導向到對應的處理 Lambda。這部分就是需要設定 Interactivity 來讓我們順利和 Slack Bot 互動。</p>
+<ol>
+<li>
+<p>在 Slack App 設定頁設定頁點開 Interactivity &amp; Shortcuts ****頁面，打開 <strong><code node="[object Object]">Interactivity</code></strong> 開關</p>
+<p><img src="/images/AWS/alert-system/img15.png" alt="image" node="[object Object]"/></p>
+</li>
+<li>
+<p>貼上 Gateway URL</p>
+</li>
+</ol>
+<h3 id="step-6-完成">Step 6. 完成</h3>
+<h2 id="mvp-成果">MVP 成果</h2>
+<p>目前 MVP 系統已經實現了核心功能，可以發送我們自己定義的警報內容，並且搭配清楚的顏色讓大家一目了然當前狀態。未來這個系統還會再加上一些 on call 之類的功能，如果有其他技術上值得分享的地方還會再拿來寫一篇部落格分享。</p>
+<p><img src="/images/AWS/alert-system/img17.png" alt="image" node="[object Object]"/>
+<img src="/images/AWS/alert-system/img18.png" alt="image" node="[object Object]"/></p></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/how-capa-detects-eks-node-group-scaling/" data-discover="true"><img src="/images/AWS/capa-under-the-hood/capa-eks.png" alt="How Does CAPA Know When an EKS Node Group Scales?"/><div><h4>How Does CAPA Know When an EKS Node Group Scales?</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/capa-with-eks/" data-discover="true"><img src="/images/AWS/beyond-terraform/capi-concepts.svg" alt="Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API"/><div><h4>Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/5g-on-eks/" data-discover="true"><img src="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png" alt="Running 5G Core on Amazon EKS：Challenges and Architectural Design"/><div><h4>Running 5G Core on Amazon EKS：Challenges and Architectural Design</h4><span class="related-category">AWS</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/networking/cmds/img2.png"/><link rel="preload" as="image" href="/images/networking/cmds/img1.png"/><link rel="preload" as="image" href="/images/networking/cmds/img3.png"/><link rel="preload" as="image" href="/images/networking/cmds/img4.png"/><link rel="preload" as="image" href="https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=1200"/><title>防火牆與進入 Linux Networking 必備的基礎指令 - `iptables` — Kiki Huang</title><meta name="description" content="本篇文章使用 Ubuntu 22.04 防火牆是透過設定一些有順序的規則，來管制進出封包的機制。這邊引用了鳥哥筆記的圖片來輔助，可以看到封包在進入防火牆這道關卡的流程會經過規則 1、規則 2 、 ... ，過程具有順序性。 其中 iptables 是 Linux 系統上一個極為關鍵的防火牆工具，在進..."/><link rel="canonical" href="https://ki225.github.io/blog/linux-networking-commands/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="防火牆與進入 Linux Networking 必備的基礎指令 - `iptables`"/><meta property="og:description" content="本篇文章使用 Ubuntu 22.04 防火牆是透過設定一些有順序的規則，來管制進出封包的機制。這邊引用了鳥哥筆記的圖片來輔助，可以看到封包在進入防火牆這道關卡的流程會經過規則 1、規則 2 、 ... ，過程具有順序性。 其中 iptables 是 Linux 系統上一個極為關鍵的防火牆工具，在進..."/><meta property="og:url" content="https://ki225.github.io/blog/linux-networking-commands/"/><meta property="og:image" content="https://ki225.github.io/images/networking/cmds/img2.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"防火牆與進入 Linux Networking 必備的基礎指令 - `iptables`","description":"本篇文章使用 Ubuntu 22.04 防火牆是透過設定一些有順序的規則，來管制進出封包的機制。這邊引用了鳥哥筆記的圖片來輔助，可以看到封包在進入防火牆這道關卡的流程會經過規則 1、規則 2 、 ... ，過程具有順序性。 其中 iptables 是 Linux 系統上一個極為關鍵的防火牆工具，在進...","mainEntityOfPage":"https://ki225.github.io/blog/linux-networking-commands/","image":"https://ki225.github.io/images/networking/cmds/img2.png","datePublished":"2025-05-04","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>Linux</span><span>•</span><span>May 4, 2025</span><span>•</span><span>8 min read</span></div></div></div><h1>防火牆與進入 Linux Networking 必備的基礎指令 - `iptables`</h1><div class="article-tags-header"><span class="tag">linux</span><span class="tag">networking</span></div></header><div class="article-body"><blockquote class="markdown-blockquote">
+<p>本篇文章使用 Ubuntu 22.04</p>
+</blockquote>
+<h2 id="防火牆">防火牆</h2>
+<p>防火牆是透過設定一些有順序的規則，來管制進出封包的機制。這邊引用了<a href="https://linux.vbird.org/linux_server/rocky9/0180firewall.php#7.2" node="[object Object]" target="_blank" rel="noopener noreferrer">鳥哥筆記</a>的圖片來輔助，可以看到封包在進入防火牆這道關卡的流程會經過規則 1、規則 2 、 ... ，過程具有順序性。</p>
+<p><img src="/images/networking/cmds/img2.png" alt="" node="[object Object]"/></p>
+<p>其中 <code node="[object Object]">iptables</code> 是 Linux 系統上一個極為關鍵的防火牆工具，在進入 networking 這個大坑之前請教前輩的時候，他們也都說這個指令必學(嘎嘎頂XD)。</p>
+<h2 id="iptables-與-netfilter">iptables 與 Netfilter</h2>
+<p>iptables 和 Netfilter 有很大的關係，Netfilter 框架是 Linux kernel 提供的一個模組，用來管理進出主機的 packet flow，而 iptables 作為一個命令列介面，透過直接與 Netfilter 互動 (呼叫 Netfilter 的 hooks) 以攔截並處理幾乎所有進出主機的封包：</p>
+<ul>
+<li>INPUT：進入本機的封包（如 ssh、http 請求）</li>
+<li>OUTPUT：由本機送出的封包（如 ping、curl）</li>
+<li>FORWARD：經過本機轉送到其他主機的封包（通常在 router/gateway 上常見）</li>
+</ul>
+<p><img src="/images/networking/cmds/img1.png" alt="" node="[object Object]"/></p>
+<h2 id="iptables-架構三大核心元素">iptables 架構：三大核心元素</h2>
+<h3 id="tables">Tables</h3>
+<p>用來分類與組織不同的防火牆規則。每張表會依據它的處理目的被分類，換句話說，不同表會針對不同類型的封包處理決策做優化。</p>
+<ul>
+<li>Filter 表：處理封包是否允許通過的決策（最常用的表）。</li>
+<li>NAT 表：負責網路位址轉換（如 SNAT、DNAT），影響封包的路由行為。</li>
+<li>Mangle 表：用來修改封包的特殊資訊（如 IP header 的 TTL 值等）。</li>
+<li>Raw 表：提供處理狀態追蹤（state tracking）之前的控制點，常用於設定某些封包不被連線追蹤系統處理（NOTRACK）。</li>
+</ul>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span class="token" style="color:#dcdcaa">sudo</span><span> iptables-save</span></code></div></pre>
+<p>這行指令我是在 VirtualBox 的 Ubuntu terminal 使用，輸出如下(<code node="[object Object]">#</code>號是我個人註解說明)，顯示了主機上目前的 iptables 規則（filter 表與 nat 表），兩張表主要是由 Docker 自動產生與管理的。</p>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>*nat
+</span><span></span><span class="token" style="color:#6a9955"># ...</span><span>
+</span>COMMIT
+<span></span><span class="token" style="color:#6a9955"># Completed on Sun May  4 13:12:29 2025</span><span>
+</span><span></span><span class="token" style="color:#6a9955"># Generated by iptables-save v1.8.4 on Sun May  4 13:12:29 2025</span><span>
+</span>
+<!-- -->*filter
+<span></span><span class="token" style="color:#6a9955"># ...</span><span>
+</span>COMMIT</code></div></pre>
+<ul>
+<li>filter
+<ul>
+<li>INPUT：控制進入主機的封包</li>
+<li>OUTPUT：控制由主機送出的封包</li>
+<li>FORWARD：控制經由主機轉送的封包（e.g. container 間流量），與下列 nat table 相關性較高。</li>
+</ul>
+</li>
+<li>nat
+<ul>
+<li>PREROUTING：在進行路由判斷之前所要進行的規則(DNAT/REDIRECT)</li>
+<li>POSTROUTING：封包離開主機前，進行 SNAT/MASQUERADE 規則處理</li>
+<li>OUTPUT：本機發出的封包，進行 NAT 處理</li>
+</ul>
+</li>
+</ul>
+<h3 id="chains">Chains</h3>
+<p>鏈定義封包在傳遞過程中「何時」會被檢查，並且「在哪裡」做出處理決策。其實這篇筆記的第一張圖，也就是規則執行流程也屬於一個 chain。</p>
+<p>在執行指令 <code node="[object Object]">sudo iptables-save</code> 後的輸出內容中，表下面的幾行都是 chain 的定義，例如對於 nat 表而言，<code node="[object Object]">:PREROUTING</code>、<code node="[object Object]">:INPUT</code> 都是 chain，以下是輸出與說明：</p>
+<ul>
+<li>PREROUTING：封包進入主機前（未經路由）處理</li>
+<li>INPUT：封包要送進本機的 NAT 前處理（較少使用）</li>
+<li>OUTPUT：本機發出的封包，進行 NAT 處理</li>
+<li>POSTROUTING：封包離開主機前，進行 SNAT/MASQUERADE 處理</li>
+<li>DOCKER：Docker 自定義鏈，處理 DNAT 導向 container</li>
+</ul>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>*nat
+</span><span>:PREROUTING ACCEPT </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">0</span><span>:0</span><span class="token" style="color:#d4d4d4">]</span><span>  </span><span class="token" style="color:#6a9955"># 封包進來後，還沒路由前先經過這裡</span><span>
+</span><span>:INPUT ACCEPT </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">0</span><span>:0</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>:OUTPUT ACCEPT </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">44</span><span>:3818</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>:POSTROUTING ACCEPT </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">44</span><span>:3818</span><span class="token" style="color:#d4d4d4">]</span><span> </span><span class="token" style="color:#6a9955"># 封包出主機前的最後處理點</span><span>
+</span><span>:DOCKER - </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">0</span><span>:0</span><span class="token" style="color:#d4d4d4">]</span><span> </span><span class="token" style="color:#6a9955"># Docker 專屬自定義 chain</span><span>
+</span><span></span><span class="token" style="color:#6a9955"># ...</span><span>
+</span>COMMIT
+<!-- -->
+<!-- -->*filter
+<span>:INPUT ACCEPT </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">183</span><span>:17706</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>:FORWARD DROP </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">0</span><span>:0</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>:OUTPUT ACCEPT </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">167</span><span>:15135</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>:DOCKER - </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">0</span><span>:0</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>:DOCKER-ISOLATION-STAGE-1 - </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">0</span><span>:0</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>:DOCKER-ISOLATION-STAGE-2 - </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">0</span><span>:0</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span>:DOCKER-</span><span class="token environment" style="color:#9cdcfe">USER</span><span> - </span><span class="token" style="color:#d4d4d4">[</span><span class="token" style="color:#b5cea8">0</span><span>:0</span><span class="token" style="color:#d4d4d4">]</span><span>
+</span><span></span><span class="token" style="color:#6a9955"># ...</span><span>
+</span>COMMIT</code></div></pre>
+<h3 id="targets">Targets</h3>
+<p>當封包經過某條鏈時，它會依照鏈內的規則逐一比對。如果符合某條規則的條件，則會執行該規則設定的 target。常見的 terminating targets 如下：</p>
+<ul>
+<li>ACCEPT：接受封包。</li>
+<li>DROP：丟棄封包，不回應對方，使對方無法知道主機是否存在。</li>
+<li>REJECT：拒絕封包，並明確通知對方連線被拒絕。</li>
+</ul>
+<p>如果要透過指令檢查每個 chain 中有哪些規則，可以用</p>
+<pre><code node="[object Object]">iptables -L -n
+</code></pre>
+<pre><code node="[object Object]">Chain INPUT (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain FORWARD (policy DROP)
+target     prot opt source               destination         
+DOCKER-USER  all  --  0.0.0.0/0            0.0.0.0/0           
+DOCKER-ISOLATION-STAGE-1  all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+DOCKER     all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+DOCKER     all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+DOCKER     all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0           
+
+Chain OUTPUT (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain DOCKER (3 references)
+target     prot opt source               destination         
+
+Chain DOCKER-ISOLATION-STAGE-1 (1 references)
+target     prot opt source               destination         
+DOCKER-ISOLATION-STAGE-2  all  --  0.0.0.0/0            0.0.0.0/0           
+DOCKER-ISOLATION-STAGE-2  all  --  0.0.0.0/0            0.0.0.0/0           
+DOCKER-ISOLATION-STAGE-2  all  --  0.0.0.0/0            0.0.0.0/0           
+RETURN     all  --  0.0.0.0/0            0.0.0.0/0           
+
+Chain DOCKER-ISOLATION-STAGE-2 (3 references)
+target     prot opt source               destination         
+DROP       all  --  0.0.0.0/0            0.0.0.0/0           
+DROP       all  --  0.0.0.0/0            0.0.0.0/0           
+DROP       all  --  0.0.0.0/0            0.0.0.0/0           
+RETURN     all  --  0.0.0.0/0            0.0.0.0/0           
+
+Chain DOCKER-USER (1 references)
+target     prot opt source               destination         
+RETURN     all  --  0.0.0.0/0            0.0.0.0/0    
+</code></pre>
+<p>如果要透過指令檢查特定 chain 中有哪些規則，可以用</p>
+<pre><code node="[object Object]">sudo iptables -t nat -L &lt;CHAIN_NAME&gt; -v -n
+sudo iptables -t filter -L &lt;CHAIN_NAME&gt; -v -n
+</code></pre>
+<p>例如當我執行 <code node="[object Object]">sudo iptables -t nat -L DOCKER -v -n</code>，就會顯示 nat 表中 DOCKER 這條 chain 裡目前的所有規則，包含封包數、來源/目的、interface 等資訊如下：</p>
+<pre><code node="[object Object]">Chain DOCKER (2 references)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 RETURN     all  --  docker0 *       0.0.0.0/0            0.0.0.0/0           
+    0     0 RETURN     all  --  br-ed05190a252d *       0.0.0.0/0            0.0.0.0/0           
+    0     0 RETURN     all  --  br-e4d2a678019e *       0.0.0.0/0            0.0.0.0/0   
+</code></pre>
+<h3 id="封包如何進行規則處理">封包如何進行規則處理?</h3>
+<p>從鳥哥筆記的圖裡可以發現網路封包在進入伺服器前，會經過好幾組規則，每個鏈裡面都有自己的一組規則，每個表又會有很多鏈。</p>
+<p><img src="/images/networking/cmds/img3.png" alt="" node="[object Object]"/></p>
+<h2 id="nat-網路位址轉換snatdnat-的設定">NAT 網路位址轉換：SNAT/DNAT 的設定</h2>
+<p>透過指令<code node="[object Object]">sudo iptables -t nat -L -v -n</code>，可以從 nat 表中 chains 的規則理解使用了哪幾種 NAT 類型</p>
+<pre><code node="[object Object]">Chain PREROUTING (policy ACCEPT 10 packets, 1074 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    1   134 DOCKER     all  --  *      *       0.0.0.0/0            0.0.0.0/0            ADDRTYPE match dst-type LOCAL
+
+Chain INPUT (policy ACCEPT 10 packets, 1074 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain OUTPUT (policy ACCEPT 142 packets, 13057 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 DOCKER     all  --  *      *       0.0.0.0/0           !127.0.0.0/8          ADDRTYPE match dst-type LOCAL
+
+Chain POSTROUTING (policy ACCEPT 142 packets, 13057 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 MASQUERADE  all  --  *      !docker0  172.17.0.0/16        0.0.0.0/0           
+    0     0 MASQUERADE  all  --  *      !br-ed05190a252d  172.19.0.0/16        0.0.0.0/0           
+    0     0 MASQUERADE  all  --  *      !br-e4d2a678019e  172.18.0.0/16        0.0.0.0/0           
+
+Chain DOCKER (2 references)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 RETURN     all  --  docker0 *       0.0.0.0/0            0.0.0.0/0           
+    0     0 RETURN     all  --  br-ed05190a252d *       0.0.0.0/0            0.0.0.0/0           
+    0     0 RETURN     all  --  br-e4d2a678019e *       0.0.0.0/0            0.0.0.0/0           
+</code></pre>
+<p>從上述結果可以看到我的 VM 目前用了以下兩種 NAT 類型，但沒有 SNAT、DNAT 等 NAT 類型：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>NAT 類型</th><th>出現位置</th><th>說明</th></tr></thead><tbody><tr><td><code node="[object Object]">MASQUERADE</code></td><td>POSTROUTING 鏈</td><td>將 container 對外封包偽裝成主機 IP（動態 SNAT）</td></tr><tr><td><code node="[object Object]">RETURN</code></td><td>DOCKER 鏈</td><td>結束處理、跳出 DOCKER 鏈（非 NAT 類型，但重要邏輯）</td></tr></tbody></table>
+<p>透過 <code node="[object Object]">MASQUERADE</code> 的 NAT，讓 VM 內容器可以主動存取到外部網路的連線，但是外部網路無法存取到容器。這樣的運作可以搭配這張圖做解釋：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>圖中元件</th><th>對應 VirtualBox / Docker 環境</th></tr></thead><tbody><tr><td><code node="[object Object]">INTERNET</code></td><td>外部網路（如主機對外網卡、路由器、真實 Internet）</td></tr><tr><td><code node="[object Object]">eth0</code></td><td>Ubuntu VM 的 NAT 或橋接網卡（連到外部）</td></tr><tr><td><code node="[object Object]">eth1</code></td><td>Ubuntu VM 的 Docker bridge（例如 docker0）</td></tr><tr><td><code node="[object Object]">Firewall: MASQUERADE</code></td><td>Ubuntu VM + iptables（設定 MASQUERADE 的地方）</td></tr><tr><td><code node="[object Object]">LAN</code></td><td>多個 Docker container，模擬區域網路使用者</td></tr></tbody></table>
+<p>當某個容器（例如 IP = 10.1.1.101）想要上網時，封包首先從 container 發出 → 透過 docker0 傳到 Ubuntu VM 的 eth1（圖中 LAN → eth1），接著　iptables 對這個封包執行 MASQUERADE，把 來源 IP 改為 Ubuntu VM 的 eth0（即 172.19.19.130），改寫後的封包送出 Internet，外部網站將回應送回 172.19.19.130 → VM 收到後，由 conntrack 追蹤反向轉換 → 傳回 container</p>
+<p><img src="/images/networking/cmds/img4.png" alt="" node="[object Object]"/></p>
+<h3 id="masquerade-vs-snat-dnat">MASQUERADE vs SNAT, DNAT</h3>
+<p>MASQUERADE 和 SNAT 的功能是一樣的，他們都會改寫封包的來源 IP 位址，讓內部主機的封包在送出到外網時，看起來是由 NAT 主機送出的。不過不一樣的是 MASQUERADE 不需要手動指定來源 IP，它會自動使用封包要送出的介面（如 eth0）的 IP。在這樣的情況，SNAT 適合用於固定 public IP 的伺服器，在 Docker 等動態網路場景，MASQUERADE 是預設且常用的選擇。</p>
+<h2 id="iptables-實作---用-docker-建立小型-lan-環境">iptables 實作 - 用 Docker 建立小型 LAN 環境</h2>
+<ol>
+<li>建立 Docker 自訂網路，子網 <code node="[object Object]">10.10.0.0/24</code>、Gateway（主機對內橋接 IP）：<code node="[object Object]">10.10.0.1</code>
+<pre><code node="[object Object]">sudo docker network create \
+--subnet=10.10.0.0/24 \
+--gateway=10.10.0.1 \
+mynet
+</code></pre>
+</li>
+<li>建立兩個 Container 當作內部主機
+<pre><code node="[object Object]"># 建立 container c1，IP: 10.10.0.2
+sudo docker run -dit --rm \
+--name c1 --net mynet --ip 10.10.0.2 \
+busybox sh
+
+# 建立 container c2，IP: 10.10.0.3
+sudo docker run -dit --rm \
+--name c2 --net mynet --ip 10.10.0.3 \
+busybox sh
+</code></pre>
+</li>
+<li>測試內部連線，讓 c1 ping 到 c2
+<pre><code node="[object Object]">sudo docker exec -it c1 ping -c 3 10.10.0.3
+</code></pre>
+<pre><code node="[object Object]">PING 10.10.0.3 (10.10.0.3): 56 data bytes
+64 bytes from 10.10.0.3: seq=0 ttl=64 time=0.318 ms
+64 bytes from 10.10.0.3: seq=1 ttl=64 time=0.119 ms
+64 bytes from 10.10.0.3: seq=2 ttl=64 time=0.138 ms
+
+--- 10.10.0.3 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.119/0.191/0.318 ms
+</code></pre>
+</li>
+<li>應用 iptables 規則測試，首先要在主機 (這邊是在 VM) 新增防火牆規則。這邊會把 DROP 規則插入在規則第一條，避免導向 DOCKER chain，裡面預設就是放行 container 內部互通。
+<pre><code node="[object Object]">sudo iptables -I FORWARD 1 -s 10.10.0.2 -d 10.10.0.3 -j DROP
+</code></pre>
+</li>
+<li>再次測試，結果如下
+<pre><code node="[object Object]">PING 10.10.0.3 (10.10.0.3): 56 data bytes
+
+--- 10.10.0.3 ping statistics ---
+3 packets transmitted, 0 packets received, 100% packet loss
+</code></pre>
+</li>
+<li>觀察封包與連線追蹤，查看連線追蹤紀錄（conntrack）
+<pre><code node="[object Object]">unknown  2 6 src=10.10.0.1 dst=224.0.0.22 [UNREPLIED] src=224.0.0.22 dst=10.10.0.1 mark=0 use=1
+conntrack v1.4.5 (conntrack-tools): 1 flow entries have been shown.
+</code></pre>
+</li>
+<li>刪除規則
+<pre><code node="[object Object]">sudo iptables -D FORWARD -s 10.10.0.2 -d 10.10.0.3 -j DROP
+</code></pre>
+</li>
+<li>再次實驗
+<pre><code node="[object Object]">tcp      6 33 TIME_WAIT src=10.0.2.15 dst=91.189.91.98 sport=58758 dport=80 src=91.189.91.98 dst=10.0.2.15 sport=80 dport=58758 [ASSURED] mark=0 use=1
+udp      17 21 src=10.10.0.1 dst=224.0.0.251 sport=5353 dport=5353 [UNREPLIED] src=224.0.0.251 dst=10.10.0.1 sport=5353 dport=5353 mark=0 use=1
+udp      17 20 src=127.0.0.1 dst=127.0.0.53 sport=54935 dport=53 src=127.0.0.53 dst=127.0.0.1 sport=53 dport=54935 mark=0 use=1
+udp      17 28 src=10.0.2.15 dst=185.125.190.57 sport=40618 dport=123 src=185.125.190.57 dst=10.0.2.15 sport=123 dport=40618 mark=0 use=1
+unknown  2 80 src=10.10.0.1 dst=224.0.0.22 [UNREPLIED] src=224.0.0.22 dst=10.10.0.1 mark=0 use=1
+udp      17 20 src=10.0.2.15 dst=10.0.2.3 sport=56977 dport=53 src=10.0.2.3 dst=10.0.2.15 sport=53 dport=56977 mark=0 use=1
+conntrack v1.4.5 (conntrack-tools): 6 flow entries have been shown.
+</code></pre>
+</li>
+</ol>
+<h2 id="iptables-實作---查看封包流向與-iptables-關係">iptables 實作 - 查看封包流向與 iptables 關係</h2>
+<p>在鳥哥那張圖裡面可以看到封包流向，這邊做個簡單的實驗驗證封包經過 <code node="[object Object]">PREROUTING → 路由判斷 → INPUT</code>。</p>
+<p><img src="/images/networking/cmds/img3.png" alt="" node="[object Object]"/></p>
+<ol>
+<li>加入規則: <code node="[object Object]">sudo iptables -I FORWARD 1 -s 10.10.0.2 -d 10.10.0.3 -j DROP</code></li>
+<li><code node="[object Object]">docker exec c1 ping -c 3 10.10.0.3</code></li>
+<li><code node="[object Object]">sudo iptables -L FORWARD -v -n --line-numbers</code> 可以看到結果如下，<code node="[object Object]">pkts</code> 表示封包數量，他從 0 變成 3，表示剛剛那三個封包都有成功進入到 FORWARD chain，而這是因為封包經過 PREROUTING 並被判斷「不是送給本機」，就會經過 FORWARD
+<pre><code node="[object Object]">Chain FORWARD (policy DROP 0 packets, 0 bytes)
+num   pkts bytes target     prot opt in     out     source               destination         
+1        3   252 DROP       all  --  *      *       10.10.0.2            10.10.0.3           
+2       12  1008 DOCKER-USER  all  --  *      *       0.0.0.0/0            0.0.0.0/0           
+3       12  1008 DOCKER-ISOLATION-STAGE-1  all  --  *      *       0.0.0.0/0            0.0.0.0/0           
+4       10   840 ACCEPT     all  --  *      br-13eaf78191b4  0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+5        2   168 DOCKER     all  --  *      br-13eaf78191b4  0.0.0.0/0            0.0.0.0/0           
+6        0     0 ACCEPT     all  --  br-13eaf78191b4 !br-13eaf78191b4  0.0.0.0/0            0.0.0.0/0           
+7        2   168 ACCEPT     all  --  br-13eaf78191b4 br-13eaf78191b4  0.0.0.0/0            0.0.0.0/0           
+8        0     0 ACCEPT     all  --  *      docker0  0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+9        0     0 DOCKER     all  --  *      docker0  0.0.0.0/0            0.0.0.0/0           
+10       0     0 ACCEPT     all  --  docker0 !docker0  0.0.0.0/0            0.0.0.0/0           
+11       0     0 ACCEPT     all  --  docker0 docker0  0.0.0.0/0            0.0.0.0/0           
+12       0     0 ACCEPT     all  --  *      br-ed05190a252d  0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+13       0     0 DOCKER     all  --  *      br-ed05190a252d  0.0.0.0/0            0.0.0.0/0           
+14       0     0 ACCEPT     all  --  br-ed05190a252d !br-ed05190a252d  0.0.0.0/0            0.0.0.0/0           
+15       0     0 ACCEPT     all  --  br-ed05190a252d br-ed05190a252d  0.0.0.0/0            0.0.0.0/0           
+16       0     0 ACCEPT     all  --  *      br-e4d2a678019e  0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+17       0     0 DOCKER     all  --  *      br-e4d2a678019e  0.0.0.0/0            0.0.0.0/0           
+18       0     0 ACCEPT     all  --  br-e4d2a678019e !br-e4d2a678019e  0.0.0.0/0            0.0.0.0/0           
+19       0     0 ACCEPT     all  --  br-e4d2a678019e br-e4d2a678019e  0.0.0.0/0            0.0.0.0/0  
+</code></pre>
+</li>
+</ol>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://geekflare.com/dev/common-iptables-commands/" node="[object Object]" target="_blank" rel="noopener noreferrer">25+ Most Common iptables Commands with Examples</a></li>
+<li><a href="https://forums.virtualbox.org/viewtopic.php?t=112051" node="[object Object]" target="_blank" rel="noopener noreferrer">How does the default NAT network work exactly with Virtual box?</a></li>
+<li><a href="https://unix.stackexchange.com/questions/683268/port-forwarding-in-host-only-network-with-iptables" node="[object Object]" target="_blank" rel="noopener noreferrer">https://forums.virtualbox.org/viewtopic.php?t=112051</a></li>
+<li><a href="https://www.geeksforgeeks.org/using-masquerading-with-iptables-for-network-address-translation-nat/" node="[object Object]" target="_blank" rel="noopener noreferrer">Using Masquerading with Iptables for Network Address Translation (NAT)</a></li>
+<li><a href="https://stele-miha.medium.com/virtualbox-connection-from-host-to-vm-through-nat-and-natnetwork-aa15289bfc01" node="[object Object]" target="_blank" rel="noopener noreferrer">VirtualBox connection from host to VM through Nat and NatNetwork</a></li>
+<li><a href="https://unix.stackexchange.com/questions/21967/difference-between-snat-and-masquerade" node="[object Object]" target="_blank" rel="noopener noreferrer">Difference between SNAT and Masquerade</a></li>
+<li><a href="https://askubuntu.com/questions/1418357/connect-to-the-internet-via-virtualbox-guest-vm" node="[object Object]" target="_blank" rel="noopener noreferrer">Connect to the internet via Virtualbox Guest VM</a></li>
+</ul></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/linux-ops-tools/" data-discover="true"><img src="https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=1200" alt="Linux 操作與系統維運工具"/><div><h4>Linux 操作與系統維運工具</h4><span class="related-category">Linux</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>

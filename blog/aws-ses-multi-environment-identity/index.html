@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <script type="module" crossorigin src="/assets/index-BAk7uJbo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-SW956Tn4.css">
+  <link rel="preload" as="image" href="/images/self/chiikawa.jpg"/><link rel="preload" as="image" href="/images/AWS/ses/img1.png"/><link rel="preload" as="image" href="/images/AWS/ses/img2.png"/><link rel="preload" as="image" href="/images/AWS/ses/img3.png"/><link rel="preload" as="image" href="/images/AWS/ses/img4.png"/><link rel="preload" as="image" href="/images/AWS/ses/img5.png"/><link rel="preload" as="image" href="/images/AWS/ses/img6.png"/><link rel="preload" as="image" href="/images/AWS/ses/img7.png"/><link rel="preload" as="image" href="/images/AWS/ses/img8.png"/><link rel="preload" as="image" href="/images/AWS/ses/img9.png"/><link rel="preload" as="image" href="/images/AWS/ses/img10.png"/><link rel="preload" as="image" href="/images/AWS/ses/img11.png"/><link rel="preload" as="image" href="/images/AWS/ses/img12.png"/><link rel="preload" as="image" href="/images/AWS/ses/img13.png"/><link rel="preload" as="image" href="/images/AWS/ses/img14.png"/><link rel="preload" as="image" href="/images/AWS/ses/img15.png"/><link rel="preload" as="image" href="/images/AWS/ses/img16.png"/><link rel="preload" as="image" href="/images/AWS/ses/img17.png"/><link rel="preload" as="image" href="/images/AWS/ses/img18.png"/><link rel="preload" as="image" href="/images/AWS/ses/img19.png"/><link rel="preload" as="image" href="/images/AWS/ses/img20.png"/><link rel="preload" as="image" href="/images/AWS/ses/img21.png"/><link rel="preload" as="image" href="/images/AWS/ses/img22.png"/><link rel="preload" as="image" href="/images/AWS/ses/img23.png"/><link rel="preload" as="image" href="/images/AWS/capa-under-the-hood/capa-eks.png"/><link rel="preload" as="image" href="/images/AWS/beyond-terraform/capi-concepts.svg"/><link rel="preload" as="image" href="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png"/><title>使用 AWS SES + 子網域委派，實作多環境 Email Identity 與轉寄架構 — Kiki Huang</title><meta name="description" content="在做 SCRUM-127 把 Forward email 全部都改成用 Terraform 改寫以遵循 GitOps 這支票的過程裡，為了： 為 local-dev 測試隔離 email 行為 避免打到 production 的 SES 區分 prod / preview / dev / local..."/><link rel="canonical" href="https://ki225.github.io/blog/aws-ses-multi-environment-identity/"/><meta property="og:type" content="article"/><meta property="og:site_name" content="Kiki Huang"/><meta property="og:title" content="使用 AWS SES + 子網域委派，實作多環境 Email Identity 與轉寄架構"/><meta property="og:description" content="在做 SCRUM-127 把 Forward email 全部都改成用 Terraform 改寫以遵循 GitOps 這支票的過程裡，為了： 為 local-dev 測試隔離 email 行為 避免打到 production 的 SES 區分 prod / preview / dev / local..."/><meta property="og:url" content="https://ki225.github.io/blog/aws-ses-multi-environment-identity/"/><meta property="og:image" content="https://ki225.github.io/images/AWS/ses/img1.png"/></head>
+  <body>
+    <div id="root"><div class="profile-page profile-writing"><div class="profile-shell"><header class="profile-header"><a class="profile-wordmark" aria-label="Kiki Huang home" href="/" data-discover="true">kiki<span>.</span></a><div class="profile-header-actions"><a class="profile-book-link" href="https://free-ran-ue.github.io/doc-5g-core-book/en/" target="_blank" rel="noopener noreferrer">5GC book <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg></a><button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="theme-toggle-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span></button></div></header><div class="profile-intro"><img class="profile-avatar" src="/images/self/chiikawa.jpg" alt="Kiki&#x27;s avatar" width="96" height="96"/><div><h1>Kiki Huang</h1><p class="profile-tagline">Cloud, open source &amp; next-generation networks.</p><div class="profile-socials" aria-label="Contact and social links"><a href="mailto:yungchi.huang0225@gmail.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>Email</a><a href="https://www.linkedin.com/in/yung-chi-huang/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>LinkedIn</a><a href="https://github.com/ki225" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3a5.7 5.7 0 0 0-1.5-4 5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a14 14 0 0 0-7 0C5.1-.4 3.9 0 3.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 0 8 18v4" transform="translate(1 1) scale(.9)"></path></svg>GitHub</a></div></div></div><nav class="profile-tabs" aria-label="Main navigation"><a href="/" data-discover="true">About</a><a aria-current="page" href="/blog/" data-discover="true">Writing</a></nav><div class="profile-route-content"><div class="blog-layout"><aside class="sidebar"><div class="sidebar-section"><h3 class="sidebar-title">Tags</h3><nav class="sidebar-nav"><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS" data-discover="true"><span class="tag-name">AWS</span><span class="tag-count">15</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=networking" data-discover="true"><span class="tag-name">networking</span><span class="tag-count">5</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=3gpp" data-discover="true"><span class="tag-name">3gpp</span><span class="tag-count">4</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=EKS" data-discover="true"><span class="tag-name">EKS</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=security" data-discover="true"><span class="tag-name">security</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=DevOps" data-discover="true"><span class="tag-name">DevOps</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Terraform" data-discover="true"><span class="tag-name">Terraform</span><span class="tag-count">3</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=kubernetes" data-discover="true"><span class="tag-name">kubernetes</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=CAPA" data-discover="true"><span class="tag-name">CAPA</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=free5GC" data-discover="true"><span class="tag-name">free5GC</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=S3" data-discover="true"><span class="tag-name">S3</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=intern" data-discover="true"><span class="tag-name">intern</span><span class="tag-count">2</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Cluster%20API" data-discover="true"><span class="tag-name">Cluster API</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5g" data-discover="true"><span class="tag-name">5g</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=OAuth" data-discover="true"><span class="tag-name">OAuth</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=Kubernetes" data-discover="true"><span class="tag-name">Kubernetes</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=5G" data-discover="true"><span class="tag-name">5G</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Student%20Builder%20Groups" data-discover="true"><span class="tag-name">AWS Student Builder Groups</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=AWS%20Summit" data-discover="true"><span class="tag-name">AWS Summit</span><span class="tag-count">1</span></a><a class="sidebar-link sidebar-tag" href="/blog/?tag=ntn" data-discover="true"><span class="tag-name">ntn</span><span class="tag-count">1</span></a></nav></div></aside><main class="blog-detail-main"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"使用 AWS SES + 子網域委派，實作多環境 Email Identity 與轉寄架構","description":"在做 SCRUM-127 把 Forward email 全部都改成用 Terraform 改寫以遵循 GitOps 這支票的過程裡，為了： 為 local-dev 測試隔離 email 行為 避免打到 production 的 SES 區分 prod / preview / dev / local...","mainEntityOfPage":"https://ki225.github.io/blog/aws-ses-multi-environment-identity/","image":"https://ki225.github.io/images/AWS/ses/img1.png","datePublished":"2025-10-18","author":{"@type":"Person","name":"Kiki Huang","url":"https://ki225.github.io/"}}</script><article class="article-detail"><header class="article-header"><div class="article-meta-info"><img src="/images/self/chiikawa.jpg" alt="Kiki H." class="author-avatar"/><div><span class="author-name">Kiki Huang</span><div class="article-info"><span>AWS</span><span>•</span><span>Oct 18, 2025</span><span>•</span><span>3 min read</span></div></div></div><h1>使用 AWS SES + 子網域委派，實作多環境 Email Identity 與轉寄架構</h1><div class="article-tags-header"><span class="tag">AWS</span><span class="tag">SES identity</span></div></header><div class="article-body"><h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#%E8%83%8C%E6%99%AF" node="[object Object]">背景</a></li>
+<li><a href="#%E6%96%B0%E5%A2%9E%E5%AD%90%E7%B6%B2%E5%9F%9F" node="[object Object]">新增子網域</a></li>
+<li><a href="#dns-delegation" node="[object Object]">DNS delegation</a></li>
+<li><a href="#%E5%88%9D%E6%AC%A1%E5%9C%A8%E6%9F%90%E5%80%8B-region-%E8%A8%AD%E5%AE%9A-ses-identity" node="[object Object]">初次在某個 region 設定 SES Identity</a></li>
+<li><a href="#%E5%AE%8C%E6%88%90%E4%BB%BB%E5%8B%99" node="[object Object]">完成任務</a>
+<ul>
+<li><a href="#%E4%BB%BB%E5%8B%99-1-%E9%A9%97%E8%AD%89-email" node="[object Object]">任務 1: 驗證 email</a></li>
+<li><a href="#%E4%BB%BB%E5%8B%99-2-%E9%A9%97%E8%AD%89-domain" node="[object Object]">任務 2: 驗證 domain</a></li>
+</ul>
+</li>
+<li><a href="#%E5%B9%AB-ses-identity-%E7%94%B3%E8%AB%8B-production-access" node="[object Object]">幫 SES Identity 申請 production access</a></li>
+<li><a href="#forward-email" node="[object Object]">Forward email</a></li>
+</ul>
+<h2 id="背景">背景</h2>
+<p>在做 <a href="https://github.com/aws-educate-tw/aws-educate-tpet-backend/pull/121" node="[object Object]" target="_blank" rel="noopener noreferrer">SCRUM-127 把 Forward email 全部都改成用 Terraform 改寫以遵循 GitOps</a> 這支票的過程裡，為了：</p>
+<ul>
+<li>為 <strong>local-dev</strong> 測試隔離 email 行為</li>
+<li>避免打到 production 的 SES</li>
+<li>區分 prod / preview / dev / local-dev 不同 email 身份</li>
+</ul>
+<p>因此我們決定在每個環境 (prod / preview / dev / local-dev) 建立一個獨立 SES Identity + 子網域，例如：</p>
+<ul>
+<li>prod → <code node="[object Object]">aws-educate.tw</code></li>
+<li>preview → <code node="[object Object]">preview.aws-educate.tw</code></li>
+<li>dev → <code node="[object Object]">dev.aws-educate.tw</code></li>
+<li>local-dev → <code node="[object Object]">local-dev.aws-educate.tw</code></li>
+</ul>
+<hr/>
+<h2 id="新增子網域">新增子網域</h2>
+<ol>
+<li>
+<p>點 <code node="[object Object]">Create hosted zone</code></p>
+<p><img src="/images/AWS/ses/img1.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>建立 <strong>hosted zone</strong></p>
+<ul>
+<li>輸入子網域名稱（此例為 preview.aws-educate.tw）</li>
+</ul>
+<p><img src="/images/AWS/ses/img2.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>會自動跳轉到以下畫面，Route53 會給我們 4 筆 NS 記錄</p>
+<ul>
+<li>這 4 筆 NS 是用來委派子網域</li>
+<li>NS（Name Server）決定「哪個 DNS 伺服器負責回答這個網域的相關問題？」，所以當我們在等一下的步驟設定好 4 筆 NS 後，就代表 preview 子網域請交給這 4 台 DNS 伺服器負責。</li>
+</ul>
+<p><img src="/images/AWS/ses/img3.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ol>
+<h2 id="dns-delegation">DNS delegation</h2>
+<div class="callout" style="border-left-color:#3b82f6" data-type="info"><div class="callout-icon" style="color:#3b82f6">ℹ️</div><div class="callout-content">
+<p>接著要把 preview 子網域委派給新的 hosted zone。這邊會需要先理解 DNS 解析的過程，簡單來說DNS 查找流程就像是從「全球電話簿 → 國家電話簿 → 公司總機 → 部門」一路查下去，所以當今天要找 <code node="[object Object]">preview.aws-educate.tw</code> 的時候，電腦會：</p>
+<ol>
+<li>問 Root DNS（<code node="[object Object]">.</code>）
+<ol>
+<li>Root DNS（<code node="[object Object]">.</code>）會回答：「aws-educate.tw 的管理單位請找 <code node="[object Object]">.tw</code> 的 Name Server」</li>
+</ol>
+</li>
+<li>問 <code node="[object Object]">.tw</code> TLD Name Server
+<ol>
+<li>TLD 會回答：「aws-educate.tw 是由這些 NS 管的。」</li>
+<li>至於是哪些 NS ? 就是一開始我們買 <code node="[object Object]">aws-educate.tw</code>網域時註冊處給我們的 Name Server。阿這部分我們已經在買網域的網站設定好了。</li>
+</ol>
+</li>
+<li>問 aws-educate.tw 的 Name Server
+<ol>
+<li>這時候 aws-educate.tw 的 Name Server 就會被問 「請問 preview.aws-educate.tw 在哪裡？」，當我們在主域名中加入 NS Delegation 後， aws-educate.tw 就會把這個查詢轉給 preview.aws-educate.tw 的這四個 Name Server</li>
+</ol>
+</li>
+</ol>
+</div></div>
+<p>接下來就是完成子網域委派，才可以實現上面情境的 3-a</p>
+<ol>
+<li>
+<p>回到 <a href="http://aws-educate.tw" node="[object Object]" target="_blank" rel="noopener noreferrer">aws-educate.tw</a> 主網域</p>
+<p><img src="/images/AWS/ses/img4.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>把先前第三步驟的這 4 筆 NS 記錄加入 aws-educate.tw 主 zone</p>
+<p><img src="/images/AWS/ses/img5.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>這樣一來，當有人問  aws-educate.tw 「preview.aws-educate.tw 在哪？」，就會把這個查詢轉給 preview.aws-educate.tw 的這四個 Name Server</p>
+</li>
+</ol>
+<hr/>
+<h2 id="初次在某個-region-設定-ses-identity">初次在某個 region 設定 SES Identity</h2>
+<div class="callout" style="border-left-color:#3b82f6" data-type="info"><div class="callout-icon" style="color:#3b82f6">ℹ️</div><div class="callout-content">
+SES Identity 就是 AWS 要求我們證明我們有權代表這個 Email 或這個 Domain 寄信，因為 email 最常被冒充（phishing、spam），所以 SES 不會直接讓任何人用任何地址寄信，我們必須通過 Identity 驗證，SES 才會授權寄信。
+</div></div>
+<div class="callout" style="border-left-color:#3b82f6" data-type="info"><div class="callout-icon" style="color:#3b82f6">ℹ️</div><div class="callout-content">
+因為 AWS 的架構會將各個 Region 彼此隔離以達到容錯目的，因此即使是同一組 Email 或 Domain，也必須在每個 Region 各自進行身分驗證，才能確保郵件在該 Region 內能被正確且本地化地驗證與寄送。
+</div></div>
+<ol>
+<li>
+<p>進入指定 region，這邊以 preview 環境所在的 us-west-1 為例子</p>
+</li>
+<li>
+<p>進入 SES &gt; Account dashboard，點黃色區塊的 <code node="[object Object]">View Get set up page</code></p>
+<p><img src="/images/AWS/ses/img6.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>設定 email，這會是之後收驗證信的 email</p>
+<p><img src="/images/AWS/ses/img7.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>設定 sending domain</p>
+<ul>
+<li>
+<p>Sending domain（寄件網域）</p>
+<ul>
+<li>是信件「From:」標頭會使用的網域，也就是寄信的時候會看到像這樣</li>
+</ul>
+<pre><div node="[object Object]" style="color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none;padding:1em;margin:.5em 0;overflow:auto;background:#1e1e1e"><code class="language-bash" style="white-space:pre;color:#d4d4d4;font-size:13px;text-shadow:none;font-family:Menlo, Monaco, Consolas, &quot;Andale Mono&quot;, &quot;Ubuntu Mono&quot;, &quot;Courier New&quot;, monospace;direction:ltr;text-align:left;word-spacing:normal;word-break:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none"><span>From: something@preview.aws-educate.tw</span></code></div></pre>
+</li>
+<li>
+<p>MAIL FROM domain（Envelope-From 網域）</p>
+<ul>
+<li>他會做 SPF、Bounce 退信、reputation(評分要不要進垃圾信)</li>
+<li>這邊我們填寫 bounces，SES 會把他組合成 bounces.preview.aws-educate.tw，這就會是<strong>Return-Path / Envelope-From</strong> 使用的網域。</li>
+</ul>
+</li>
+</ul>
+<p><img src="/images/AWS/ses/img8.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>保留預設</p>
+<p><img src="/images/AWS/ses/img9.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>一樣保留預設</p>
+<p><img src="/images/AWS/ses/img10.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>跳過</p>
+<p><img src="/images/AWS/ses/img11.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>確認</p>
+<p><img src="/images/AWS/ses/img12.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ol>
+<h2 id="完成任務">完成任務</h2>
+<p>完成設定之後需要完成一些指定任務才能啟用 identity</p>
+<p><img src="/images/AWS/ses/img13.png" alt="alt text" node="[object Object]"/></p>
+<h3 id="任務-1-驗證-email">任務 1: 驗證 email</h3>
+<ul>
+<li>
+<p>去剛剛填寫的帳號收驗證信，點進去信中的連結就可以囉</p>
+</li>
+<li>
+<p>然後你就可以看到他變成完成狀態</p>
+<p><img src="/images/AWS/ses/img14.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ul>
+<h3 id="任務-2-驗證-domain">任務 2: 驗證 domain</h3>
+<ol>
+<li>
+<p>點選 task <strong><code node="[object Object]">Verify sending domain</code></strong> 的 <strong><code node="[object Object]">Get DNS Records</code></strong></p>
+</li>
+<li>
+<p>點選 **<code node="[object Object]">Download .csv record set</code>**下載 record set</p>
+<p><img src="/images/AWS/ses/img15.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>進入 route53 &gt; Hosted zones &gt; preview.aws-educate.tw，點選 <strong><code node="[object Object]">Import zone file</code></strong></p>
+<p><img src="/images/AWS/ses/img16.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>點開剛剛下載的 record set</p>
+<p><img src="/images/AWS/ses/img17.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>稍微調整一下順序貼上</p>
+<ul>
+<li>這邊的順序和 CSV 的不一樣，他要的是 <strong><code node="[object Object]">Record name** TTL  type **Value/Route traffic to</code></strong> ，而且是用空白區分</li>
+<li>用好後按下 import</li>
+</ul>
+<p><img src="/images/AWS/ses/img18.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>完成把 SES 要的 DNS 記錄加到 preview.aws-educate.tw zone</p>
+<p><img src="/images/AWS/ses/img19.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>等待大概十分鐘，有時候快一點只要五分鐘，可以先做別的事情</p>
+<ul>
+<li>看到以下畫面代表完成</li>
+</ul>
+<p><img src="/images/AWS/ses/img20.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>可以申請 production access 啦!</p>
+<p><img src="/images/AWS/ses/img21.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ol>
+<h2 id="幫-ses-identity-申請-production-access">幫 SES Identity 申請 production access</h2>
+<div class="callout" style="border-left-color:#3b82f6" data-type="info"><div class="callout-icon" style="color:#3b82f6">ℹ️</div><div class="callout-content">
+<p>因為目前我們是屬於預設的 <strong>Sandbox</strong> 模式，雖然已經是可以使用的了，但他會對所有關聯的收件者做驗證。</p>
+<p>然而我們團隊的成員其實會隨著屆數去有所新增變動，如果每一次新增一個收件者都要手動記出驗證信的話實在是太麻煩了，因此我們要直接升級成 production access。</p>
+</div></div>
+<ol>
+<li>
+<p>點 <strong><code node="[object Object]">Request production access</code></strong></p>
+<p><img src="/images/AWS/ses/img21.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>填寫相關設定</p>
+<ul>
+<li>選 <code node="[object Object]">Transactional</code> ，因為選 MKT 很容易被抓去跟客服約談</li>
+</ul>
+<p><img src="/images/AWS/ses/img22.png" alt="alt text" node="[object Object]"/></p>
+</li>
+<li>
+<p>然後就被約談啦
+<img src="/images/AWS/ses/img23.png" alt="alt text" node="[object Object]"/></p>
+</li>
+</ol>
+<hr/>
+<h2 id="forward-email">Forward email</h2>
+<div class="callout" style="border-left-color:#3b82f6" data-type="info"><div class="callout-icon" style="color:#3b82f6">ℹ️</div><div class="callout-content">
+<p>設定完成 production access 申請後，就可以做 forward email，也就是當我寄信給 <code node="[object Object]">dev@aws-educate.tw</code> 後要轉發給 dev team 成員的 gmail 郵件過程中做的事。詳細步驟請參考 Shiun 的筆記：<a href="https://www.notion.so/SES-S3-Lambda-18fbed65f6ba41369b89292136e669ec?pvs=21" node="[object Object]" target="_blank" rel="noopener noreferrer">用 SES, S3, Lambda 實現轉發信件功能</a></p>
+</div></div></div><footer class="article-footer"><a class="back-link" href="/blog/" data-discover="true">← Back to all articles</a></footer></article></main><aside class="article-sidebar"><div class="share-section"><h3>Share to</h3><div class="share-buttons"><button class="share-btn">🔗</button><button class="share-btn">🐦</button><button class="share-btn">💼</button><button class="share-btn">📧</button></div></div><div class="related-section"><h3>Related Articles</h3><div class="related-articles"><a class="related-card" href="/blog/how-capa-detects-eks-node-group-scaling/" data-discover="true"><img src="/images/AWS/capa-under-the-hood/capa-eks.png" alt="How Does CAPA Know When an EKS Node Group Scales?"/><div><h4>How Does CAPA Know When an EKS Node Group Scales?</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/capa-with-eks/" data-discover="true"><img src="/images/AWS/beyond-terraform/capi-concepts.svg" alt="Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API"/><div><h4>Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API</h4><span class="related-category">AWS</span></div></a><a class="related-card" href="/blog/5g-on-eks/" data-discover="true"><img src="/images/AWS/5g-on-eks/eks-standard-vs-auto-mode.png" alt="Running 5G Core on Amazon EKS：Challenges and Architectural Design"/><div><h4>Running 5G Core on Amazon EKS：Challenges and Architectural Design</h4><span class="related-category">AWS</span></div></a></div></div></aside></div></div><footer class="profile-footer"><span>© <!-- -->2027<!-- --> <!-- -->Kiki Huang</span><a href="/blog/" data-discover="true">Notes from the learning journey <span aria-hidden="true">↗</span></a></footer></div></div></div>
+  </body>
+</html>
