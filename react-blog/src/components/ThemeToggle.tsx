@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
 const storageKey = "kiki-theme";
@@ -12,20 +12,29 @@ function readPreference(): Theme | null {
   }
 }
 
-export default function ThemeToggle() {
-  const [preference, setPreference] = useState<Theme | null>(readPreference);
-  const [systemDark, setSystemDark] = useState(
-    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
-  );
-  const theme = preference ?? (systemDark ? "dark" : "light");
+function subscribe(listener: () => void) {
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
 
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (event: MediaQueryListEvent) =>
-      setSystemDark(event.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
+function preferredTheme(): Theme {
+  return (
+    readPreference() ??
+    (window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light")
+  );
+}
+
+export default function ThemeToggle() {
+  const [preference, setPreference] = useState<Theme | null>(null);
+  const initialTheme = useSyncExternalStore(
+    subscribe,
+    preferredTheme,
+    () => "light",
+  );
+  const theme = preference ?? initialTheme;
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;

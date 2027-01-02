@@ -37,13 +37,13 @@ function BookmarkCard({ url, title, description }: BookmarkCardProps) {
       rel="noopener noreferrer"
       className="bookmark-card"
     >
-      <div className="bookmark-content">
-        <div className="bookmark-text">
-          <div className="bookmark-title">{title || url}</div>
+      <span className="bookmark-content">
+        <span className="bookmark-text">
+          <span className="bookmark-title">{title || url}</span>
           {description && (
-            <div className="bookmark-description">{description}</div>
+            <span className="bookmark-description">{description}</span>
           )}
-          <div className="bookmark-link">
+          <span className="bookmark-link">
             {icons.favicon && (
               <img
                 src={icons.favicon}
@@ -55,9 +55,9 @@ function BookmarkCard({ url, title, description }: BookmarkCardProps) {
               />
             )}
             <span>{displayUrl}</span>
-          </div>
-        </div>
-        <div className="bookmark-icon">
+          </span>
+        </span>
+        <span className="bookmark-icon">
           {icons.siteLogo && (
             <img
               src={icons.siteLogo}
@@ -71,8 +71,8 @@ function BookmarkCard({ url, title, description }: BookmarkCardProps) {
               }}
             />
           )}
-        </div>
-      </div>
+        </span>
+      </span>
     </a>
   );
 }

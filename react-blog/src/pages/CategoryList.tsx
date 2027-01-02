@@ -1,26 +1,26 @@
-import { useState, useEffect } from "react";
+import PageMeta from "../components/PageMeta";
+import { postPath, categoryPath } from "../utils/paths";
+import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
-import Loading from "../components/Loading";
 import {
   loadAllPosts,
   getAllTags,
   getAllCategories,
   formatDate,
-  type BlogPost,
 } from "../utils/blogParser";
 
 function CategoryList() {
   const { category } = useParams();
   const navigate = useNavigate();
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [displayedPosts, setDisplayedPosts] = useState<BlogPost[]>([]);
-  const [categories, setCategories] = useState<
-    { name: string; count: number }[]
-  >([]);
-  const [tags, setTags] = useState<{ name: string; count: number }[]>([]);
+  const allPosts = loadAllPosts();
+  const tags = getAllTags(allPosts);
+  const categories = getAllCategories(allPosts);
+  const posts = allPosts.filter(
+    (post) => post.category.toLowerCase() === category?.toLowerCase(),
+  );
+  const [displayedPosts, setDisplayedPosts] = useState(posts);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
 
   // 根據 category 名稱取得對應的背景圖片
   const getCategoryImage = (categoryName: string): string => {
@@ -57,51 +57,17 @@ function CategoryList() {
     );
   };
 
-  useEffect(() => {
-    async function fetchData() {
-      setIsLoading(true);
-      const allPosts = await loadAllPosts();
-      const allTags = getAllTags(allPosts);
-      const allCategories = getAllCategories(allPosts);
-
-      setTags(allTags);
-      setCategories(allCategories);
-
-      // 如果有指定分類，篩選該 category 的文章
-      if (category) {
-        const filteredPosts = allPosts.filter(
-          (post) => post.category.toLowerCase() === category.toLowerCase(),
-        );
-        setPosts(filteredPosts);
-        setDisplayedPosts(filteredPosts);
-      } else {
-        setPosts([]);
-        setDisplayedPosts([]);
-      }
-
-      setIsLoading(false);
-    }
-
-    fetchData();
-  }, [category]);
-
-  if (isLoading) {
-    return (
-      <div className="blog-layout">
-        <Sidebar tags={[]} />
-        <main className="category-main">
-          <Loading />
-        </main>
-      </div>
-    );
-  }
-
   // 如果沒有指定分類，顯示所有分類的概覽
   if (!category) {
     return (
       <div className="blog-layout">
         <Sidebar tags={tags} />
         <main className="category-main">
+          <PageMeta
+            path="/categories/"
+            title="Categories"
+            description="Explore Kiki Huang’s articles by topic, including AWS, networking and 5G."
+          />
           <div className="category-header">
             <h1>Categories</h1>
             <p className="category-description">Browse articles by category</p>
@@ -111,7 +77,7 @@ function CategoryList() {
             {categories.map((cat) => (
               <Link
                 key={cat.name}
-                to={`/category/${encodeURIComponent(cat.name.toLowerCase())}`}
+                to={categoryPath(cat.name)}
                 className="category-card"
                 style={{
                   backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), url(${getCategoryImage(cat.name)})`,
@@ -148,17 +114,22 @@ function CategoryList() {
   };
 
   // 顯示特定分類的文章列表
-  const categoryName = decodeURIComponent(category);
+  const categoryName = posts[0]?.category ?? category;
 
   return (
     <div className="blog-layout">
       <Sidebar tags={tags} />
       <main className="category-main">
+        <PageMeta
+          path={categoryPath(categoryName)}
+          title={categoryName}
+          description={`Browse articles by Kiki Huang about ${categoryName}.`}
+        />
         <div className="category-detail-header">
           <div className="category-header-content">
             <button
               className="back-button"
-              onClick={() => navigate("/categories")}
+              onClick={() => navigate("/categories/")}
             >
               ← Back to Categories
             </button>
@@ -232,7 +203,7 @@ function CategoryList() {
             {displayedPosts.map((post) => (
               <Link
                 key={post.id}
-                to={`/blog/${post.slug}`}
+                to={postPath(post.slug)}
                 className="article-card"
               >
                 <div className="article-image">

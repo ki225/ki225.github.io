@@ -13,7 +13,7 @@ function Sidebar({ tags }: SidebarProps) {
           {tags.slice(0, 20).map((tag) => (
             <Link
               key={tag.name}
-              to={"/blog?tag=" + encodeURIComponent(tag.name)}
+              to={"/blog/?tag=" + encodeURIComponent(tag.name)}
               className="sidebar-link sidebar-tag"
             >
               <span className="tag-name">{tag.name}</span>

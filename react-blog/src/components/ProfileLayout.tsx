@@ -1,3 +1,4 @@
+import PageMeta from "./PageMeta";
 import { useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import Icon from "./ProfileIcon";
@@ -11,12 +12,17 @@ export default function ProfileLayout() {
   const { pathname, search } = useLocation();
   const isAbout = pathname === "/";
   useEffect(() => {
-    document.title =
-      profile.name + (isAbout ? " — Software, Cloud & Networks" : " — Writing");
-    window.scrollTo(0, 0);
-  }, [pathname, search, isAbout]);
+    if (!window.location.hash) window.scrollTo(0, 0);
+  }, [pathname, search]);
   return (
     <div className={"profile-page" + (isAbout ? "" : " profile-writing")}>
+      {isAbout && (
+        <PageMeta
+          path="/"
+          title="Software, Cloud & Networks"
+          description={profile.introduction}
+        />
+      )}
       <div className="profile-shell">
         <header className="profile-header">
           <Link
@@ -80,18 +86,18 @@ export default function ProfileLayout() {
           <Link to="/" aria-current={isAbout ? "page" : undefined}>
             About
           </Link>
-          <Link to="/blog" aria-current={!isAbout ? "page" : undefined}>
+          <Link to="/blog/" aria-current={!isAbout ? "page" : undefined}>
             Writing
           </Link>
         </nav>
         <div className="profile-route-content">
-          <Outlet />
+          <Outlet key={pathname} />
         </div>
         <footer className="profile-footer">
           <span>
             © {new Date().getFullYear()} {profile.name}
           </span>
-          <Link to="/blog">
+          <Link to="/blog/">
             Notes from the learning journey <span aria-hidden="true">↗</span>
           </Link>
         </footer>
