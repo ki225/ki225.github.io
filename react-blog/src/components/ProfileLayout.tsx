@@ -1,3 +1,4 @@
+import PageMeta from "./PageMeta";
 import { useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import Icon from "./ProfileIcon";
@@ -11,12 +12,17 @@ export default function ProfileLayout() {
   const { pathname, search } = useLocation();
   const isAbout = pathname === "/";
   useEffect(() => {
-    document.title =
-      profile.name + (isAbout ? " — Software, Cloud & Networks" : " — Writing");
     if (!window.location.hash) window.scrollTo(0, 0);
-  }, [pathname, search, isAbout]);
+  }, [pathname, search]);
   return (
     <div className={"profile-page" + (isAbout ? "" : " profile-writing")}>
+      {isAbout && (
+        <PageMeta
+          path="/"
+          title="Software, Cloud & Networks"
+          description={profile.introduction}
+        />
+      )}
       <div className="profile-shell">
         <header className="profile-header">
           <Link

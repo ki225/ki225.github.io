@@ -1,3 +1,4 @@
+import PageMeta from "../components/PageMeta";
 import { postPath, categoryPath } from "../utils/paths";
 import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
@@ -62,6 +63,11 @@ function CategoryList() {
       <div className="blog-layout">
         <Sidebar tags={tags} />
         <main className="category-main">
+          <PageMeta
+            path="/categories/"
+            title="Categories"
+            description="Explore Kiki Huang’s articles by topic, including AWS, networking and 5G."
+          />
           <div className="category-header">
             <h1>Categories</h1>
             <p className="category-description">Browse articles by category</p>
@@ -114,6 +120,11 @@ function CategoryList() {
     <div className="blog-layout">
       <Sidebar tags={tags} />
       <main className="category-main">
+        <PageMeta
+          path={categoryPath(categoryName)}
+          title={categoryName}
+          description={`Browse articles by Kiki Huang about ${categoryName}.`}
+        />
         <div className="category-detail-header">
           <div className="category-header-content">
             <button

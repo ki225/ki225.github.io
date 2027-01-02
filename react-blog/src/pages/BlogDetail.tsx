@@ -1,3 +1,4 @@
+import PageMeta from "../components/PageMeta";
 import { postPath } from "../utils/paths";
 import { useParams, Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -64,6 +65,12 @@ function BlogDetail() {
       <Sidebar tags={tags} />
 
       <main className="blog-detail-main">
+        <PageMeta
+          path={postPath(post.slug)}
+          title={post.title}
+          description={post.excerpt || post.title}
+          post={post}
+        />
         <article className="article-detail">
           <header className="article-header">
             <div className="article-meta-info">

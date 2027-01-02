@@ -1,3 +1,4 @@
+import PageMeta from "../components/PageMeta";
 import { postPath } from "../utils/paths";
 import { useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
@@ -61,6 +62,11 @@ function ArticleList({ searchParams }: { searchParams: URLSearchParams }) {
 
   return (
     <div className="blog-layout">
+      <PageMeta
+        path="/blog/"
+        title="Writing"
+        description="Articles by Kiki Huang on AWS, Kubernetes, 5G, Linux and software development."
+      />
       <Sidebar tags={tags} />
 
       <main className="blog-main">

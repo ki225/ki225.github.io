@@ -48,7 +48,17 @@ function parseFrontmatter(markdown: string): {
   const tagsMatch = frontmatterText.match(/tags:\s*\[(.+?)\]/);
 
   if (titleMatch) metadata.title = titleMatch[1].trim();
-  if (dateMatch) metadata.date = dateMatch[1].trim();
+  if (dateMatch) {
+    // Use ISO local time so the server and the browser sort posts identically.
+    const [day, time = "00:00:00"] = dateMatch[1].trim().split(/[T ]/);
+    metadata.date =
+      day
+        .split("-")
+        .map((part) => part.padStart(2, "0"))
+        .join("-") +
+      "T" +
+      time;
+  }
   if (tagsMatch) {
     metadata.tags = tagsMatch[1].split(",").map((tag) => tag.trim());
   }
@@ -90,8 +100,12 @@ function generateExcerpt(content: string, maxLength: number = 150): string {
     .replace(/^#+ .+$/gm, "")
     .replace(/!\[.*?\]\(.*?\)/g, "")
     .replace(/\[(.+?)\]\(.+?\)/g, "$1")
-    .replace(/`{1,3}[^`]*`{1,3}/g, "")
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/^\s*(?:---+|>|- )/gm, "")
+    .replace(/`/g, "")
+    .replace(/<[^>]+>/g, "")
     .replace(/[*_~]/g, "")
+    .replace(/\s+/g, " ")
     .trim();
 
   if (plainText.length <= maxLength) {
@@ -102,8 +116,7 @@ function generateExcerpt(content: string, maxLength: number = 150): string {
 }
 
 export function formatDate(dateString: string): string {
-  const [year, month, day] = dateString.split(" ")[0].split("-").map(Number);
-  const date = new Date(year, month - 1, day);
+  const date = new Date(dateString);
   const options: Intl.DateTimeFormatOptions = {
     year: "numeric",
     month: "short",
