@@ -28,6 +28,9 @@ export const experience: ProfileEntry[] = [
     period: "Jul — Aug 2026",
     organization: "TrendAI",
     title: "Software Engineer Intern",
+    highlights: [
+      "Developed an agent skills workflow on the AI SDLC platform to build a knowledge base for the Endpoint products’ codebase.",
+    ],
     logo: "/images/organizations/trendai.png",
   },
   {
