@@ -8,9 +8,9 @@ export interface ProfileEntry {
 
 export const profile = {
   name: "Kiki Huang",
-  tagline: "Software, cloud & next-generation networks.",
+  tagline: "Cloud, open source & next-generation networks.",
   introduction:
-    "I'm a computer science graduate student exploring cloud infrastructure and next-generation networks. This is a little space for my work, research, and the things I learn along the way.",
+    "I'm a computer science graduate student with a passion for cloud computing, open source, and next-generation networks. I enjoy building on AWS, contributing to open source, and sharing what I learn along the way.",
   email: "yungchi.huang0225@gmail.com",
   github: "https://github.com/ki225",
   linkedin: "https://www.linkedin.com/in/yung-chi-huang/",
