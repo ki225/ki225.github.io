@@ -64,7 +64,14 @@ react-blog/
 1. Create a new `.md` file in `src/posts/`
 2. Follow the existing post format with frontmatter
 3. Add relevant images to `public/images/` if needed
-4. The post will automatically appear in the blog list
+4. Use a unique Markdown filename across all categories. The filename becomes the public URL, for example `/blog/5g-on-eks/`.
+5. Run `npm run build` in `react-blog/`. It generates static HTML for the profile, listings, categories and articles, plus `sitemap.xml` and `robots.txt`. The postbuild check verifies the generated pages and article links.
+
+## Search indexing
+
+Pushes to `react-dev` deploy the contents of `react-blog/dist/` to the GitHub Pages branch. Existing `#/blog/...` links redirect in the browser. Share the new paths directly.
+
+After the first deployment, verify the [site property in Google Search Console](https://search.google.com/search-console/), submit [sitemap.xml](https://ki225.github.io/sitemap.xml), and inspect an article URL to check Google's indexing status.
 
 
 ## License
