@@ -356,7 +356,8 @@
   color: #1a1a1a;
 }
 
-.article-body p {
+/* Mermaid measures its SVG labels outside the article, before these styles apply. */
+.article-body p:where(:not(svg *)) {
   margin: 1rem 0;
 }
 
@@ -454,9 +455,12 @@
   background-color: #f0f0f0;
 }
 
+.article-body pre:has(> .mermaid-container) {
+  padding: 0;
+}
+
 .mermaid-container {
-  margin: 2rem 0;
-  padding: 1.5rem;
+  padding: 1rem;
   background: #1e1e1e;
   border-radius: 8px;
   overflow-x: auto;
@@ -489,16 +493,18 @@
   opacity: 1;
 }
 
-.mermaid {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 200px;
+.mermaid-container svg,
+.mermaid-modal-content svg {
+  display: block;
+  margin: 0 auto;
+  height: auto;
+  /* Match the wrapping used when Mermaid measures long identifiers. */
+  overflow-wrap: normal;
+  white-space: normal;
 }
 
-.mermaid svg {
+.mermaid-container svg {
   max-width: 100%;
-  height: auto;
 }
 
 .mermaid-modal {
@@ -512,7 +518,7 @@
   justify-content: center;
   align-items: center;
   z-index: 10000;
-  padding: 2rem;
+  padding: 1rem;
   cursor: zoom-out;
   animation: fadeIn 0.2s ease-in-out;
 }
@@ -527,20 +533,20 @@
 }
 
 .mermaid-modal-content {
-  max-width: 95vw;
-  max-height: 95vh;
-  overflow: auto;
+  max-width: 100%;
+  min-width: 0;
   background: #1e1e1e;
   border-radius: 12px;
-  padding: 2rem;
+  padding-top: 3rem;
   position: relative;
   cursor: default;
 }
 
 .mermaid-modal-close {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  padding: 0;
+  top: 0.25rem;
+  right: 0.5rem;
   background: rgba(255, 255, 255, 0.1);
   border: none;
   color: white;
@@ -560,9 +566,11 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-.mermaid-modal-content svg {
-  max-width: 100%;
-  height: auto;
+.mermaid-modal-scroll {
+  max-height: calc(100dvh - 5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem;
 }
 
 .article-footer {
@@ -1207,7 +1215,7 @@
   overflow-wrap: anywhere;
 }
 
-.profile-writing .article-body p {
+.profile-writing .article-body p:where(:not(svg *)) {
   font-size: 16px;
   line-height: 1.9;
 }

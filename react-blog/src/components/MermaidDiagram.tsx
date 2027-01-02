@@ -19,6 +19,18 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
         theme: "dark",
         securityLevel: "loose",
         fontFamily: "monospace",
+        // Mermaid measures subgraph titles with a fixed 200px cap, independently
+        // of flowchart.wrappingWidth. Remove it before it sizes the SVG labels.
+        themeCSS:
+          ".cluster-label foreignObject > div { max-width: none !important; }",
+        // Keep intrinsic dimensions for the zoom view. CSS scales the article preview.
+        flowchart: {
+          useMaxWidth: false,
+          // Nested groups may start half a rank below their parent's top edge.
+          rankSpacing: 64,
+          subGraphTitleMargin: { top: 4, bottom: 4 },
+        },
+        sequence: { useMaxWidth: false },
       });
       mermaidInitialized = true;
     }
@@ -74,14 +86,21 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
 
       {isZoomed && (
         <div className="mermaid-modal" onClick={() => setIsZoomed(false)}>
-          <div className="mermaid-modal-content">
+          <div
+            className="mermaid-modal-content"
+            onClick={(event) => event.stopPropagation()}
+          >
             <button
               className="mermaid-modal-close"
+              aria-label="關閉放大圖"
               onClick={() => setIsZoomed(false)}
             >
               ✕
             </button>
-            <div dangerouslySetInnerHTML={{ __html: svg }} />
+            <div
+              className="mermaid-modal-scroll"
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
           </div>
         </div>
       )}
