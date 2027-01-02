@@ -1,27 +1,25 @@
 import { postPath, categoryPath } from "../utils/paths";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
-import Loading from "../components/Loading";
 import {
   loadAllPosts,
   getAllTags,
   getAllCategories,
   formatDate,
-  type BlogPost,
 } from "../utils/blogParser";
 
 function CategoryList() {
   const { category } = useParams();
   const navigate = useNavigate();
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [displayedPosts, setDisplayedPosts] = useState<BlogPost[]>([]);
-  const [categories, setCategories] = useState<
-    { name: string; count: number }[]
-  >([]);
-  const [tags, setTags] = useState<{ name: string; count: number }[]>([]);
+  const allPosts = loadAllPosts();
+  const tags = getAllTags(allPosts);
+  const categories = getAllCategories(allPosts);
+  const posts = allPosts.filter(
+    (post) => post.category.toLowerCase() === category?.toLowerCase(),
+  );
+  const [displayedPosts, setDisplayedPosts] = useState(posts);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
 
   // 根據 category 名稱取得對應的背景圖片
   const getCategoryImage = (categoryName: string): string => {
@@ -57,45 +55,6 @@ function CategoryList() {
       "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800"
     );
   };
-
-  useEffect(() => {
-    async function fetchData() {
-      setIsLoading(true);
-      const allPosts = await loadAllPosts();
-      const allTags = getAllTags(allPosts);
-      const allCategories = getAllCategories(allPosts);
-
-      setTags(allTags);
-      setCategories(allCategories);
-
-      // 如果有指定分類，篩選該 category 的文章
-      if (category) {
-        const filteredPosts = allPosts.filter(
-          (post) => post.category.toLowerCase() === category.toLowerCase(),
-        );
-        setPosts(filteredPosts);
-        setDisplayedPosts(filteredPosts);
-      } else {
-        setPosts([]);
-        setDisplayedPosts([]);
-      }
-
-      setIsLoading(false);
-    }
-
-    fetchData();
-  }, [category]);
-
-  if (isLoading) {
-    return (
-      <div className="blog-layout">
-        <Sidebar tags={[]} />
-        <main className="category-main">
-          <Loading />
-        </main>
-      </div>
-    );
-  }
 
   // 如果沒有指定分類，顯示所有分類的概覽
   if (!category) {
@@ -149,7 +108,7 @@ function CategoryList() {
   };
 
   // 顯示特定分類的文章列表
-  const categoryName = decodeURIComponent(category);
+  const categoryName = posts[0]?.category ?? category;
 
   return (
     <div className="blog-layout">

@@ -1,5 +1,4 @@
 import { postPath } from "../utils/paths";
-import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -9,24 +8,16 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import rehypeSlug from "rehype-slug";
 import Sidebar from "../components/Sidebar";
-import Loading from "../components/Loading";
 import MermaidDiagram from "../components/MermaidDiagram";
 import BookmarkCard from "../components/BookmarkCard";
 import Callout from "../components/Callout";
-import {
-  loadPostBySlug,
-  loadAllPosts,
-  getAllTags,
-  formatDate,
-  type BlogPost,
-} from "../utils/blogParser";
+import { loadAllPosts, getAllTags, formatDate } from "../utils/blogParser";
 
 function BlogDetail() {
   const { id } = useParams();
-  const [post, setPost] = useState<BlogPost | null>(null);
-  const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
-  const [tags, setTags] = useState<{ name: string; count: number }[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const posts = loadAllPosts();
+  const post = posts.find((entry) => entry.slug === id);
+  const tags = getAllTags(posts);
 
   const categoryImages: { [key: string]: string } = {
     AWS: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200",
@@ -48,46 +39,6 @@ function BlogDetail() {
       "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1200",
   };
 
-  useEffect(() => {
-    async function fetchPost() {
-      if (!id) return;
-
-      setIsLoading(true);
-
-      const currentPost = await loadPostBySlug(id);
-      setPost(currentPost);
-
-      const allPosts = loadAllPosts();
-      const allTags = getAllTags(allPosts);
-      setTags(allTags);
-
-      if (currentPost) {
-        const related = allPosts
-          .filter(
-            (p) =>
-              p.id !== currentPost.id && p.category === currentPost.category,
-          )
-          .slice(0, 3);
-        setRelatedPosts(related);
-      }
-
-      setIsLoading(false);
-    }
-
-    fetchPost();
-  }, [id]);
-
-  if (isLoading) {
-    return (
-      <div className="blog-layout">
-        <Sidebar tags={[]} />
-        <main className="blog-detail-main">
-          <Loading />
-        </main>
-      </div>
-    );
-  }
-
   if (!post) {
     return (
       <div className="blog-layout">
@@ -103,6 +54,10 @@ function BlogDetail() {
       </div>
     );
   }
+
+  const relatedPosts = posts
+    .filter((p) => p.id !== post.id && p.category === post.category)
+    .slice(0, 3);
 
   return (
     <div className="blog-layout">
@@ -258,9 +213,9 @@ function BlogDetail() {
                   );
                 },
                 img: ({ ...props }) => {
-                  let src = props.src || "";
+                  if (!props.src) return null;
+                  let src = props.src;
                   if (
-                    src &&
                     !src.startsWith("http://") &&
                     !src.startsWith("https://") &&
                     !src.startsWith("/")

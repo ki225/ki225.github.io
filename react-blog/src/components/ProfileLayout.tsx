@@ -13,7 +13,7 @@ export default function ProfileLayout() {
   useEffect(() => {
     document.title =
       profile.name + (isAbout ? " — Software, Cloud & Networks" : " — Writing");
-    window.scrollTo(0, 0);
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, [pathname, search, isAbout]);
   return (
     <div className={"profile-page" + (isAbout ? "" : " profile-writing")}>
@@ -85,7 +85,7 @@ export default function ProfileLayout() {
           </Link>
         </nav>
         <div className="profile-route-content">
-          <Outlet />
+          <Outlet key={pathname} />
         </div>
         <footer className="profile-footer">
           <span>

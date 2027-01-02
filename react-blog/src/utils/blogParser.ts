@@ -102,7 +102,8 @@ function generateExcerpt(content: string, maxLength: number = 150): string {
 }
 
 export function formatDate(dateString: string): string {
-  const date = new Date(dateString);
+  const [year, month, day] = dateString.split(" ")[0].split("-").map(Number);
+  const date = new Date(year, month - 1, day);
   const options: Intl.DateTimeFormatOptions = {
     year: "numeric",
     month: "short",
@@ -122,7 +123,7 @@ function getCategoryFromPath(path: string): string {
   return parts[postsIndex + 1];
 }
 
-export function loadAllPosts(): BlogPost[] {
+function parsePosts(): BlogPost[] {
   const postFiles = import.meta.glob<string>("/src/posts/**/*.md", {
     query: "?raw",
     import: "default",
@@ -165,8 +166,10 @@ export function loadAllPosts(): BlogPost[] {
   });
 }
 
-export async function loadPostBySlug(slug: string): Promise<BlogPost | null> {
-  return loadAllPosts().find((post) => post.slug === slug) ?? null;
+const posts = parsePosts();
+
+export function loadAllPosts(): BlogPost[] {
+  return posts;
 }
 
 export function getAllCategories(

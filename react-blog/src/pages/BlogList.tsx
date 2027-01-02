@@ -1,24 +1,44 @@
 import { postPath } from "../utils/paths";
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
-import Loading from "../components/Loading";
 import {
   loadAllPosts,
   getAllTags,
   filterPostsByCategory,
   searchPosts,
   formatDate,
-  type BlogPost,
 } from "../utils/blogParser";
 
+// Static HTML contains the full list, even when a bookmarked URL has filters.
+const subscribe = () => () => {};
 function BlogList() {
-  const [searchParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const query = useSyncExternalStore(
+    subscribe,
+    () => params.toString(),
+    () => "",
+  );
+  return <ArticleList key={query} searchParams={new URLSearchParams(query)} />;
+}
+
+function ArticleList({ searchParams }: { searchParams: URLSearchParams }) {
   const navigate = useNavigate();
-  const [displayedPosts, setDisplayedPosts] = useState<BlogPost[]>([]);
-  const [tags, setTags] = useState<{ name: string; count: number }[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const posts = loadAllPosts();
+  const tags = getAllTags(posts);
+  const search = searchParams.get("search") ?? "";
+  const category = searchParams.get("category");
+  const tag = searchParams.get("tag");
+  const [searchQuery, setSearchQuery] = useState(search);
+  const [displayedPosts, setDisplayedPosts] = useState(() => {
+    if (search) return searchPosts(posts, search);
+    if (category) return filterPostsByCategory(posts, category);
+    if (tag)
+      return posts.filter((post) =>
+        post.tags.some((t) => t.toLowerCase() === tag.toLowerCase()),
+      );
+    return posts;
+  });
 
   const categoryImages: { [key: string]: string } = {
     AWS: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800",
@@ -38,51 +58,6 @@ function BlogList() {
     Career:
       "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800",
   };
-
-  useEffect(() => {
-    function fetchPosts() {
-      setIsLoading(true);
-      const posts = loadAllPosts();
-
-      const allTags = getAllTags(posts);
-      setTags(allTags);
-
-      const categoryParam = searchParams.get("category");
-      const tagParam = searchParams.get("tag");
-      const searchParam = searchParams.get("search");
-
-      if (searchParam) {
-        const filtered = searchPosts(posts, searchParam);
-        setDisplayedPosts(filtered);
-        setSearchQuery(searchParam);
-      } else if (categoryParam) {
-        const filtered = filterPostsByCategory(posts, categoryParam);
-        setDisplayedPosts(filtered);
-      } else if (tagParam) {
-        const filtered = posts.filter((post) =>
-          post.tags.some((tag) => tag.toLowerCase() === tagParam.toLowerCase()),
-        );
-        setDisplayedPosts(filtered);
-      } else {
-        setDisplayedPosts(posts);
-      }
-
-      setIsLoading(false);
-    }
-
-    fetchPosts();
-  }, [searchParams]);
-
-  if (isLoading) {
-    return (
-      <div className="blog-layout">
-        <Sidebar tags={[]} />
-        <main className="blog-main">
-          <Loading />
-        </main>
-      </div>
-    );
-  }
 
   return (
     <div className="blog-layout">
