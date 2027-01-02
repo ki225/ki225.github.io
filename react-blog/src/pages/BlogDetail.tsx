@@ -190,6 +190,10 @@ function BlogDetail() {
 
                   if (href?.endsWith(".md") && !href.includes("://")) {
                     const slug = href.split("/").pop()!.slice(0, -3);
+                    // Keep the text readable until the linked draft is published.
+                    if (!posts.some((entry) => entry.slug === slug)) {
+                      return <>{children}</>;
+                    }
                     return (
                       <Link to={postPath(slug)} {...props}>
                         {children}

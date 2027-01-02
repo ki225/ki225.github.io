@@ -22,7 +22,13 @@ for (const url of urls) {
   assert.equal(head.match(/rel="canonical"/g)?.length, 1, url);
   assert.ok(head.includes(`rel="canonical" href="${url}"`), url);
   assert.ok(head.includes(`property="og:url" content="${url}"`), url);
-  assert.ok(html.includes('<div id="root"><div'), url);
+  assert.match(html, /<div id="root"><[a-z]/, url);
+  for (const [, path] of html.matchAll(/<a [^>]*href="(\/blog\/[^"?#]+)"/g)) {
+    assert.ok(
+      urls.includes(origin + path),
+      `Broken link from ${url} to ${path}`,
+    );
+  }
 
   if (pathname.startsWith("/blog/") && pathname !== "/blog/") {
     assert.match(html, /class="article-body">[\s\S]+?<\/article>/, url);
