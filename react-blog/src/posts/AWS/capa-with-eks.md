@@ -1,5 +1,5 @@
 ---
-title: Beyond Terraform:Managing Amazon EKS with Kubernetes Cluster API
+title: Beyond Terraform：Managing Amazon EKS with Kubernetes Cluster API
 date: 2026-11-29 10:00:00
 tags: [AWS, kubernetes, EKS, CAPA]
 ---

@@ -68,6 +68,8 @@ sequenceDiagram
     A-->>C: DELETED C
 ```
 
+*Figure 3. Controller 先透過 List 取得 A、B、C 三組 MachinePool，再從拿到的 `resourceVersion` 接著 Watch，就能知道 B 被修改了、C 被刪除了。*
+
 另外 Kubernetes 也支援透過 [Streaming Lists](https://kubernetes.io/docs/reference/using-api/api-concepts/#streaming-lists) 取得初始資料
 
 ### 1.3 Event Handlers and Workqueues
@@ -243,7 +245,7 @@ sequenceDiagram
 
 *Figure 7. 以建立 Node Group 為例，Waiter 等到 `ACTIVE` 後，CAPA 會再查一次 Node Group。*
 
-不過仔細看一下 Figure 7，Waiter 明明已經查到 `ACTIVE` 了，為什麼 CAPA 還要再查一次？點進 [AWS SDK for Go v2 的 api_op_DescribeNodegroup.go](https://github.com/aws/aws-sdk-go-v2/blob/service/eks/v1.101.0/service/eks/api_op_DescribeNodegroup.go)，會看到兩個名字很像的函式，`Wait()` 及 `WaitForOutput()`。
+不過仔細看一下 Figure 7，Waiter 明明已經查到 `ACTIVE` 了，為什麼 CAPA 還要再查一次？點進 [AWS SDK for Go v2 的 api_op_DescribeNodegroup.go](https://github.com/aws/aws-sdk-go-v2/blob/service/eks/v1.64.0/service/eks/api_op_DescribeNodegroup.go#L231-L240)，會看到兩個名字很像的函式，`Wait()` 及 `WaitForOutput()`。
 
 ```go
 _, err := w.WaitForOutput(ctx, params, maxWaitDur, optFns...)
@@ -263,6 +265,8 @@ return err
 還記得[上一篇](capa-with-eks.md)我們是透過修改 `MachinePool.spec.replicas`，讓 AWS 上的機器從 3 台增加到 5 台嗎？
 
 假設這次我們已經在 EKS 上部署好 [Cluster Autoscaler](https://docs.aws.amazon.com/eks/latest/best-practices/cas.html)（CA），希望根據 Pod 的需求自動擴充機器。這時候我們可以在 Terminal 2 把訂單服務的 Pod 從 6 個增加到 10 個。
+
+> 如果你也有跟著操作，記得先把底下的 Annotation 加到 `MachinePool` 上，至於為什麼要加，我們等等就會看到了。
 
 ```bash
 kubectl scale deployment orders --replicas=10
@@ -324,7 +328,7 @@ if annotations.ReplicasManagedByExternalAutoscaler(s.scope.MachinePool) {
 }
 ```
 
-其中 [`ReplicasManagedByExternalAutoscaler()`](https://github.com/kubernetes-sigs/cluster-api/blob/v1.13.6/util/annotations/helpers.go#L134-L143) 就是用來檢查剛剛設定的 Annotation。
+其中 [`ReplicasManagedByExternalAutoscaler()`](https://github.com/kubernetes-sigs/cluster-api/blob/v1.13.4/util/annotations/helpers.go#L68-L71) 就是用來檢查剛剛設定的 Annotation。
 
 當判斷成立時，CAPA 就會以 AWS 上的 `desiredSize` 為準，並透過 `PatchCAPIMachinePoolObject()` 將 kind 裡的 `MachinePool.spec.replicas` 從 3 更新為 5。
 
@@ -395,7 +399,7 @@ if err != nil {
 
 結果會發現當 `describeNodegroup()` 回傳 error 時，`reconcileNodegroup()` 在這邊就直接 return 了，而且連 3.1 提到的 `PatchCAPIMachinePoolObject()` 都還沒執行到，導致 kind 裡的 `replicas` 還是 3。[ReconcilePool()](https://github.com/kubernetes-sigs/cluster-api-provider-aws/blob/v2.13.1/pkg/cloud/services/eks/eks.go#L110-L121) 收到這個 error 後，會把失敗原因記錄在 4.1 查到的 Condition 裡，最後 `Reconcile()` 會把這個 error 回傳給 controller-runtime。
 
-這邊就用到 1.3 提到的 Workqueue 了。當 [controller-runtime](https://github.com/kubernetes-sigs/controller-runtime/blob/v0.24.1/pkg/internal/controller/controller.go#L473-L511) 收到這類 error，就會把 `default/shop-pool` 這筆 Request 重新排回 Queue，透過 Rate Limiter 控制重試的頻率，所以我們不用重新 apply。
+這邊就用到 1.3 提到的 Workqueue 了。當 [controller-runtime](https://github.com/kubernetes-sigs/controller-runtime/blob/v0.23.3/pkg/internal/controller/controller.go#L479-L495) 收到這類 error，就會把 `default/shop-pool` 這筆 Request 重新排回 Queue，透過 Rate Limiter 控制重試的頻率，所以我們不用重新 apply。
 
 ```mermaid
 flowchart LR
@@ -434,5 +438,5 @@ EKS 負責維運 Control Plane 和 Managed Node Group，跑在 Management Cluste
 
 - [Kubernetes API Concepts](https://kubernetes.io/docs/reference/using-api/api-concepts/) 和 [client-go 的 Shared Informer](https://pkg.go.dev/k8s.io/client-go/tools/cache#SharedInformer)
 - [CAPA 的 AWSManagedMachinePool Controller](https://github.com/kubernetes-sigs/cluster-api-provider-aws/blob/v2.13.1/exp/controllers/awsmanagedmachinepool_controller.go) 和 [Nodegroup Service](https://github.com/kubernetes-sigs/cluster-api-provider-aws/blob/v2.13.1/pkg/cloud/services/eks/nodegroup.go)
-- [AWS SDK for Go v2 – EKS Waiter](https://github.com/aws/aws-sdk-go-v2/blob/service/eks/v1.101.0/service/eks/api_op_DescribeNodegroup.go) 和 [Amazon EKS Managed Node Groups](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html)
+- [AWS SDK for Go v2 – EKS Waiter](https://github.com/aws/aws-sdk-go-v2/blob/service/eks/v1.64.0/service/eks/api_op_DescribeNodegroup.go) 和 [Amazon EKS Managed Node Groups](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html)
 - [Amazon EKS 的 NodegroupScalingConfig](https://docs.aws.amazon.com/eks/latest/APIReference/API_NodegroupScalingConfig.html) 和 [controller-runtime 的 Reconciler](https://pkg.go.dev/sigs.k8s.io/controller-runtime/pkg/reconcile#Reconciler)
