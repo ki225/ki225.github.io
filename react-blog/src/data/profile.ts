@@ -3,6 +3,7 @@ export interface ProfileEntry {
   organization: string;
   title: string;
   detail?: string;
+  highlights?: string[];
   logo: string;
 }
 
@@ -21,35 +22,42 @@ export const experience: ProfileEntry[] = [
     period: "Oct 2026 — Present",
     organization: "Saviah Technologies, Inc.",
     title: "Software Engineer Intern",
-    detail: "Internship",
     logo: "/images/organizations/saviah.png",
   },
   {
     period: "Jul — Aug 2026",
     organization: "TrendAI",
     title: "Software Engineer Intern",
-    detail: "Internship",
     logo: "/images/organizations/trendai.png",
   },
   {
     period: "Jun 2025 — Jun 2026",
     organization: "25sprout",
     title: "DevOps Engineer Intern",
-    detail: "Internship",
+    highlights: [
+      "Supported AWS infrastructure and CI/CD workflows for SurveyCake Enterprise.",
+      "Built pipelines to automate routine ITMIS tasks.",
+    ],
     logo: "/images/organizations/25sprout.png",
   },
   {
     period: "Sep — Oct 2025",
     organization: "Cake",
     title: "Cloud Technical Advisor",
-    detail: "AI Tech Career: 30-Day Certification Challenge feat. AWS",
+    highlights: [
+      "Provided technical guidance to 500+ participants in the AI Tech Career 30-Day AWS Certification Challenge.",
+    ],
     logo: "/images/organizations/cake.png",
   },
   {
     period: "Jul — Oct 2024",
     organization: "eCloudvalley",
     title: "Cloud Security Intern",
-    detail: "Internship",
+    highlights: [
+      "Co-developed a generative AI-powered platform for AWS WAF deployment.",
+      "Built a RAG-based security rule recommendation system using LangChain and Amazon OpenSearch.",
+      "Automated cross-account deployment with Terraform, reducing WAF deployment time by over 70%.",
+    ],
     logo: "/images/organizations/ecloudvalley.png",
   },
   {
@@ -57,6 +65,11 @@ export const experience: ProfileEntry[] = [
     organization: "National Central University",
     title: "Teaching Assistant",
     detail: "Informatics and Social Service II",
+    highlights: [
+      "Mentored 100+ computer science students in programming education and curriculum design.",
+      "Led 12 in-person coding camps and launched 4 online courses, reaching hundreds of K–12 students.",
+      "Helped the team earn NCU’s 2025 Public Service Scholarship (Top Excellence) and reach the finals of the 8th Social Innovation and Entrepreneurship Competition.",
+    ],
     logo: "/images/organizations/ncu.png",
   },
 ];

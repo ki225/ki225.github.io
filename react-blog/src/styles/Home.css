@@ -210,6 +210,20 @@ body:has(.profile-page) {
   margin: 6px 0 0 39px;
   color: var(--profile-secondary);
 }
+.profile-highlights {
+  margin: 7px 0 0 39px;
+  padding-left: 1.15rem;
+  list-style: disc;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--profile-secondary);
+}
+.profile-highlights li + li {
+  margin-top: 5px;
+}
+.profile-highlights li::marker {
+  color: var(--profile-muted);
+}
 .profile-detail {
   font-size: 14px;
   line-height: 1.8;

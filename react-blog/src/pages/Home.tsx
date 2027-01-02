@@ -50,6 +50,13 @@ function ResumeSection({
               </div>
               <p className="profile-role">{entry.title}</p>
               {entry.detail && <p className="profile-detail">{entry.detail}</p>}
+              {entry.highlights && (
+                <ul className="profile-highlights">
+                  {entry.highlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </article>
         ))}
