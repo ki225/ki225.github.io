@@ -1,3 +1,4 @@
+import { postPath } from "../utils/paths";
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -94,7 +95,7 @@ function BlogDetail() {
         <main className="blog-detail-main">
           <div className="error">
             <h2>Article not found</h2>
-            <Link to="/blog" className="back-link">
+            <Link to="/blog/" className="back-link">
               ← Back to Blog
             </Link>
           </div>
@@ -225,10 +226,10 @@ function BlogDetail() {
                     );
                   }
 
-                  if (href?.endsWith(".md")) {
-                    const slug = href.replace(".md", "");
+                  if (href?.endsWith(".md") && !href.includes("://")) {
+                    const slug = href.split("/").pop()!.slice(0, -3);
                     return (
-                      <Link to={`/blog/${slug}`} {...props}>
+                      <Link to={postPath(slug)} {...props}>
                         {children}
                       </Link>
                     );
@@ -278,7 +279,7 @@ function BlogDetail() {
           </div>
 
           <footer className="article-footer">
-            <Link to="/blog" className="back-link">
+            <Link to="/blog/" className="back-link">
               ← Back to all articles
             </Link>
           </footer>
@@ -341,7 +342,7 @@ function BlogDetail() {
               {relatedPosts.map((related) => (
                 <Link
                   key={related.id}
-                  to={`/blog/${related.slug}`}
+                  to={postPath(related.slug)}
                   className="related-card"
                 >
                   <img

@@ -1,3 +1,4 @@
+import { postPath, categoryPath } from "../utils/paths";
 import { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
@@ -111,7 +112,7 @@ function CategoryList() {
             {categories.map((cat) => (
               <Link
                 key={cat.name}
-                to={`/category/${encodeURIComponent(cat.name.toLowerCase())}`}
+                to={categoryPath(cat.name)}
                 className="category-card"
                 style={{
                   backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), url(${getCategoryImage(cat.name)})`,
@@ -158,7 +159,7 @@ function CategoryList() {
           <div className="category-header-content">
             <button
               className="back-button"
-              onClick={() => navigate("/categories")}
+              onClick={() => navigate("/categories/")}
             >
               ← Back to Categories
             </button>
@@ -232,7 +233,7 @@ function CategoryList() {
             {displayedPosts.map((post) => (
               <Link
                 key={post.id}
-                to={`/blog/${post.slug}`}
+                to={postPath(post.slug)}
                 className="article-card"
               >
                 <div className="article-image">

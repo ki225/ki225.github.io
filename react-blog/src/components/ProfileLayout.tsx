@@ -80,7 +80,7 @@ export default function ProfileLayout() {
           <Link to="/" aria-current={isAbout ? "page" : undefined}>
             About
           </Link>
-          <Link to="/blog" aria-current={!isAbout ? "page" : undefined}>
+          <Link to="/blog/" aria-current={!isAbout ? "page" : undefined}>
             Writing
           </Link>
         </nav>
@@ -91,7 +91,7 @@ export default function ProfileLayout() {
           <span>
             © {new Date().getFullYear()} {profile.name}
           </span>
-          <Link to="/blog">
+          <Link to="/blog/">
             Notes from the learning journey <span aria-hidden="true">↗</span>
           </Link>
         </footer>

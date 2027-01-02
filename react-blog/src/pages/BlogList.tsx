@@ -1,3 +1,4 @@
+import { postPath } from "../utils/paths";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
@@ -103,11 +104,11 @@ function BlogList() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && searchQuery.trim()) {
                     navigate(
-                      `/blog?search=${encodeURIComponent(searchQuery.trim())}`,
+                      `/blog/?search=${encodeURIComponent(searchQuery.trim())}`,
                     );
                   } else if (e.key === "Escape") {
                     setSearchQuery("");
-                    navigate("/blog");
+                    navigate("/blog/");
                   }
                 }}
                 className="search-input"
@@ -117,7 +118,7 @@ function BlogList() {
                 onClick={() => {
                   if (searchQuery.trim()) {
                     navigate(
-                      `/blog?search=${encodeURIComponent(searchQuery.trim())}`,
+                      `/blog/?search=${encodeURIComponent(searchQuery.trim())}`,
                     );
                   }
                 }}
@@ -129,7 +130,7 @@ function BlogList() {
                   className="clear-search-btn"
                   onClick={() => {
                     setSearchQuery("");
-                    navigate("/blog");
+                    navigate("/blog/");
                   }}
                 >
                   Clear
@@ -172,7 +173,7 @@ function BlogList() {
             {displayedPosts.map((post, index) => (
               <Link
                 key={post.id}
-                to={`/blog/${post.slug}`}
+                to={postPath(post.slug)}
                 className="article-card"
               >
                 <div className="article-image">
@@ -220,7 +221,7 @@ function BlogList() {
                 searchParams.get("category")) && (
                 <button
                   className="clear-filter-btn"
-                  onClick={() => navigate("/blog")}
+                  onClick={() => navigate("/blog/")}
                 >
                   Clear filters
                 </button>
